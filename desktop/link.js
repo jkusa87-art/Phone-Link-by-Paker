@@ -92,6 +92,7 @@ class Usb {
   scan() { return this.busy || (this.busy = this._scan().finally(() => { this.busy = null; })); }
   async _scan() {
     if (!this.exe) return { phones: [], state: 'none' };
+    if (!this.up) { this.up = true; await new Promise((ok) => { const p = cp.spawn(this.exe, ['start-server'], { stdio: 'ignore', windowsHide: true }); p.on('error', ok); p.on('exit', ok); setTimeout(ok, 8000); }); }
     let out; try { out = await this.run(['devices']); } catch { return { phones: [], state: 'none' }; }
     const l = out.split(/\r?\n/).slice(1).map((x) => x.trim().split(/\s+/)).filter((x) => x.length >= 2), phones = []; let state = 'none';
     for (const s of [...this.map.keys()]) if (!l.some((x) => x[0] === s && x[1] === 'device')) this.map.delete(s);
@@ -108,7 +109,10 @@ class Usb {
     }
     return { phones, state };
   }
-  async stop() { for (const [s, p] of this.map) try { await this.run(['-s', s, 'forward', '--remove', 'tcp:' + p]); } catch { /* odłączony */ } this.map.clear(); }
+  async stop() { for (const [s, p] of this.map) try { await this.run(['-s', s, 'forward', '--remove', 'tcp:' + p]); } catch { /* odłączony */ } this.map.clear();
+    /* proces adb zostaje w tle i trzyma plik programu; nazwa jest nasza, więc nie ruszamy adb innych programów */
+    if (process.platform === 'win32' && this.up) await new Promise((ok) => cp.execFile('taskkill', ['/im', require('path').basename(this.exe), '/f'], { windowsHide: true, timeout: 5000 }, () => ok()));
+  }
 }
 
 /** Pyta wprost podany adres (wpisany ręcznie albo ostatnio używany). */
