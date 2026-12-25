@@ -1,0 +1,43 @@
+inst 0
+
+Microsoft Windows NT 10.0.26200.0 Microsoft Windows 11 Enterprise
+
+
+    Directory: C:\Windows\INF
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---           12/9/2026  4:07 PM           6306 xusb22.inf
+
+
+**********************************************************************
+** Visual Studio 2026 Developer Command Prompt v18.13.0
+** Copyright (c) 2026 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'arm64'
+PakerPad.cpp
+ViGEmClient.cpp
+Generating Code...
+
+
+InstanceId   : USB\VID_045E&PID_028E&IG_00\2&DEE0F28&0&00
+Status       : OK
+Problem      : CM_PROB_NONE
+FriendlyName : USB Input Device
+
+InstanceId   : USB\VID_045E&PID_028E\01
+Status       : OK
+Problem      : CM_PROB_NONE
+FriendlyName : Xbox 360 Controller for Windows
+
+InstanceId   : HID\VID_045E&PID_028E&IG_00\3&8968588&0&0000
+Status       : OK
+Problem      : CM_PROB_NONE
+FriendlyName : HID-compliant game controller
+
+
+xinput 0 4096 200 -32768 32767
+
+pad kod 0 READY
+ 
+
