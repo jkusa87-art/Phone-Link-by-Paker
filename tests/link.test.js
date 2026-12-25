@@ -71,6 +71,15 @@ let n = 0; const t = async (name, f) => { await f(); n++; console.log('ok  ' + n
     const m = await take('/mic', 9600); let peak = 0; for (let i = 0; i < 9600; i += 2) peak = Math.max(peak, m.readInt16LE(i)); assert.ok(peak > 7000);
     await new Promise((ok, no) => { const r = p.request('POST', '/spk', {}, (a) => { a.resume(); a.on('end', ok); }); r.on('error', no); let i = 0; const v = setInterval(() => { r.write(Buffer.alloc(3840)); if (++i === 25) { clearInterval(v); r.end(); } }, 5); }); await until(/PLAYED 96000/);
   });
+  await t('zdarzenia: tylko ostatni słuchacz, kolejność', async () => {
+    const hear = (o) => { const x = { l: [], end: false }; const r = p.request('GET', '/events?ctl=' + o, {}, (a) => { let s = ''; a.setEncoding('utf8'); a.on('data', (d) => { s += d; const l = s.split('\n'); s = l.pop(); x.l.push(...l.filter(Boolean)); }); a.on('close', () => { x.end = true; }); a.on('error', () => {}); }); r.on('error', () => {}); r.end(); x.r = r; return x; };
+    const a = hear(1); await until(/LISTEN Komputer Żółw \{ctl=1\}/); say('ev {"t":"m","x":1,"y":2}'); await until(/EMIT true/); await sleep(200); assert.deepEqual(a.l, ['{"t":"m","x":1,"y":2}']);
+    const b = hear(0); await until(/LISTEN Komputer Żółw \{ctl=0\}/); await sleep(300); assert.ok(a.end); for (let i = 0; i < 50; i++) say('ev {"i":' + i + ',"s":"żół"}'); await sleep(500); assert.deepEqual(b.l.map((x) => JSON.parse(x).i), [...Array(50).keys()]); assert.equal(JSON.parse(b.l[0]).s, 'żół'); b.r.destroy(); await until(/LISTEN null/); say('ev {}'); await until(/EMIT false/);
+  });
+  await t('schowek i strony skanera', async () => {
+    assert.equal((await raw(p, 'POST', '/clip', {}, 'Zażółć\tgęślą')).s, 200); await until(/CLIP Zażółć\tgęślą/); assert.equal((await raw(p, 'POST', '/clip', {}, 'x'.repeat(600000))).s, 413); say('off clip'); await sleep(150); assert.equal((await raw(p, 'POST', '/clip', {}, 'x')).s, 423);
+    assert.equal((await raw(p, 'GET', '/page/p1')).b[0], 255); assert.equal((await raw(p, 'GET', '/page/zz')).s, 404);
+  });
   await t('odłączenie komputera na telefonie', async () => { const w = new Promise((ok) => { const r = p.request('GET', '/mic', {}, (a) => { a.resume(); a.on('close', ok); a.on('error', ok); }); r.on('error', ok); r.end(); }); await until(/USING mic true/); say('drop'); await w; await until(/USING mic false/); });
   await t('rozparowanie', async () => { await p.call('POST', '/unpair'); await assert.rejects(p.call('GET', '/info'), (e) => e.status === 401); });
   console.log(n + ' testów w porządku');

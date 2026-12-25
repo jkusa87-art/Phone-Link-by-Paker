@@ -7,6 +7,7 @@ const path = require('path'), fs = require('fs'), os = require('os'), cp = requi
 const saveDir = require('./paker-folder')('Telefon', 'Phone');
 const { Peer, pair, discover, Usb, probe, nets } = require('./link.js');
 const { Drive, winfsp } = require('./drive.js');
+const { jpegsToPdf } = require('./pdf.js'), { KEYS, lines } = require('./keys.js');
 const { Listen } = require('./listen.js');
 const isWin = process.platform === 'win32';
 const vendor = (...p) => path.join(app.isPackaged ? process.resourcesPath : path.join(__dirname, 'vendor'), ...p);
@@ -18,7 +19,7 @@ const send = (ch, ...a) => { if (win && !win.isDestroyed()) win.webContents.send
 
 /* ---- pamięć programu: sparowane telefony (klucz zaszyfrowany kontem Windows) i ustawienia ---- */
 const file = () => path.join(app.getPath('userData'), 'phones.json');
-let mem = { phones: [], letter: '', cam: { facing: 'back', size: '1280x720', turn: 0, mirror: false }, last: '' };
+let mem = { phones: [], letter: '', cam: { facing: 'back', size: '1280x720', turn: 0, mirror: false }, last: '', ctl: false, clip: false, typeCodes: false };
 function load() { try { const o = JSON.parse(fs.readFileSync(file(), 'utf8')); mem = { ...mem, ...o, cam: { ...mem.cam, ...(o.cam || {}) }, phones: Array.isArray(o.phones) ? o.phones : [] }; } catch { /* pierwsze uruchomienie */ } }
 function save() { try { fs.mkdirSync(path.dirname(file()), { recursive: true }); fs.writeFileSync(file() + '.tmp', JSON.stringify(mem)); fs.renameSync(file() + '.tmp', file()); } catch (e) { console.error(e); } }
 const lock = (t) => (safeStorage.isEncryptionAvailable() ? 'e:' + safeStorage.encryptString(t).toString('base64') : 'p:' + t);
@@ -37,7 +38,7 @@ function state() {
     win: isWin, phase, err, usbState, found: found.map((f) => ({ id: f.id, name: f.name, host: f.host, usb: !!f.usb, known: known(f.id) })),
     phones: mem.phones.map((p) => ({ id: p.id, name: p.name })), phone: phone && { id: phone.id, name: phone.name, usb: !!phone.usb, host: phone.host }, info, lost: misses > 1,
     drive: { on: drive.on, letter: drive.letter, pending: drive.pending || 0, busy: driveBusy, need: isWin && !winfsp(), err: driveErr },
-    want, live, why, cam: { ...mem.cam, err: camErr, virtual: camReady }, mute, listen: browser && { ...browser, url: `http://${lanIp()}:${browser.port}/${browser.key}/`, count: listeners },
+    want, live, why, cam: { ...mem.cam, err: camErr, virtual: camReady }, mute, ctl: mem.ctl, clip: mem.clip, typeCodes: mem.typeCodes, keysErr, scans, old: !!(info && info.ctl === undefined), listen: browser && { ...browser, url: `http://${lanIp()}:${browser.port}/${browser.key}/`, count: listeners },
   };
 }
 let pushT = null; const push = () => { if (!pushT) pushT = setTimeout(() => { pushT = null; send('state', state()); }, 30); };
@@ -77,14 +78,14 @@ const make = (f) => { const k = mem.phones.find((p) => p.id === f.id); return ne
 function remember(f) { const k = mem.phones.find((p) => p.id === f.id); if (!k) return; if (!f.usb) { k.host = f.host; k.port = f.port; } if (f.name) k.name = f.name; mem.last = f.id; save(); }
 async function open(f) {
   const p = make(f);
-  try { const i = await p.call('GET', '/info', 6000); peer = p; info = i; misses = 0; tick = 0; phone = { id: f.id, name: i.name || f.name, host: f.host, port: f.port, usb: !!f.usb }; phase = 'on'; err = ''; remember(f); }
+  try { const i = await p.call('GET', '/info', 6000); peer = p; info = i; misses = 0; tick = 0; phone = { id: f.id, name: i.name || f.name, host: f.host, port: f.port, usb: !!f.usb }; phase = 'on'; err = ''; remember(f); hear(); }
   catch (e) { p.close(); if (e.status === 401) { forget(f.id); err = 'removed'; } else if (e.code === 'FINGERPRINT') { err = 'changed'; changedKey.add(f.id); } }
   push();
 }
 function forget(id) { mem.phones = mem.phones.filter((p) => p.id !== id); if (mem.last === id) mem.last = ''; save(); }
 async function close() {
   for (const k of ['cam', 'mic', 'spk']) { want[k] = false; end(k); }
-  const p = peer; peer = null; await drive.stop(0).catch(() => {}); if (p) p.close(); phone = null; info = null; misses = 0; phase = 'search'; push();
+  const p = peer; peer = null; hear(); await drive.stop(0).catch(() => {}); if (p) p.close(); phone = null; info = null; misses = 0; phase = 'search'; push();
 }
 async function doPair(f) {
   if (pairing) return; phase = 'pair'; err = ''; const ac = new AbortController(); pairing = { ac, answer: null }; push();
@@ -97,7 +98,56 @@ async function doPair(f) {
 }
 
 /* ---- strumienie: kamera, mikrofon, głośnik ---- */
-function restart() { for (const k of ['cam', 'mic', 'spk']) if (want[k] && !busy[k]) begin(k); }
+function restart() { hear(); for (const k of ['cam', 'mic', 'spk']) if (want[k] && !busy[k]) begin(k); }
+/* ---- zdarzenia z telefonu: sterowanie, schowek, skaner ---- */
+let ev = null, keysExe = null, keysErr = '', scans = [], lastClip = null, clipT = null;
+function hear() {
+  const old = ev; ev = null; if (old) old.destroy(); keyLine('r');
+  if (!peer || !info || info.ctl === undefined) return;
+  const r = peer.request('GET', `/events?ctl=${mem.ctl ? 1 : 0}&clip=${mem.clip ? 1 : 0}`, {}, (a) => {
+    if (a.statusCode !== 200) { a.resume(); return; }
+    let s = ''; a.setEncoding('utf8'); a.on('data', (d) => { if (ev !== r) return; s += d; const l = s.split('\n'); s = l.pop(); if (s.length > 1e6) return r.destroy(); for (const x of l) if (x) { try { onEvent(JSON.parse(x)); } catch (e) { console.error(e.message); } } });
+    a.on('error', () => {});
+  });
+  ev = r; r.setTimeout(15000, () => r.destroy()); // telefon odzywa się co 5 s
+  r.on('error', () => {}); r.on('close', () => { if (ev !== r) return; ev = null; keyLine('r'); setTimeout(() => { if (!ev && peer) hear(); }, 1500); }); r.end();
+}
+function startKeys() {
+  if (!isWin || keysExe) return; const exe = vendor('keys', 'PakerKeys.exe'); keysErr = ''; if (!fs.existsSync(exe)) { keysErr = 'missing'; return; }
+  const p = cp.spawn(exe, [], { stdio: ['pipe', 'ignore', 'ignore'], windowsHide: true }); keysExe = p; p.stdin.on('error', () => {}); p.on('error', () => { keysErr = 'missing'; }); p.on('exit', () => { if (keysExe === p) keysExe = null; });
+}
+function keyLine(l) { if (keysExe && keysExe.stdin.writable) keysExe.stdin.write(l + '\n'); }
+function stopKeys() { if (mem.ctl || mem.typeCodes) return; const p = keysExe; keysExe = null; if (p) p.stdin.end(); }
+function onEvent(e) {
+  if (['m', 'b', 'w', 'k', 'x'].includes(e.t)) { if (!mem.ctl) return; startKeys(); for (const l of lines(e)) keyLine(l); return; }
+  if (e.t === 'clip' && mem.clip && typeof e.s === 'string') { lastClip = e.s; clipboard.writeText(e.s); return; }
+  if (e.t === 'code' && typeof e.s === 'string' && e.s.length < 8000) {
+    scans = [{ kind: 'code', text: e.s, format: String(e.f || '').slice(0, 20) }, ...scans].slice(0, 30); clipboard.writeText(e.s); lastClip = e.s;
+    if (mem.typeCodes) { startKeys(); for (const l of lines({ t: 'x', s: e.s.replace(/[\u0000-\u0008\u000a-\u001f\u007f]/g, ' ') })) keyLine(l); for (const l of lines({ t: 'k', k: 'Enter' })) keyLine(l); }
+    push(); return;
+  }
+  if (e.t === 'doc' && Array.isArray(e.ids) && e.ids.length && e.ids.length <= 100) getDoc(e.ids.map(String), !!e.pdf).catch((x) => { console.error(x); scans = [{ kind: 'fail' }, ...scans]; push(); });
+}
+const grabPage = (id) => new Promise((ok, no) => { if (!/^[0-9a-z]{2,40}$/.test(id)) return no(new Error('id')); const r = peer.request('GET', '/page/' + id, {}, (a) => { if (a.statusCode !== 200) { a.resume(); return no(new Error('page ' + a.statusCode)); } const b = []; let n = 0; a.on('data', (d) => { b.push(d); n += d.length; if (n > 3e7) r.destroy(new Error('big')); }); a.on('end', () => ok(Buffer.concat(b))); a.on('error', no); }); r.on('error', no); r.setTimeout(30000, () => r.destroy(new Error('timeout'))); r.end(); });
+const stamp = () => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}.${z(d.getMinutes())}.${z(d.getSeconds())}`; };
+const freeName = (base, ext) => { const dir = saveDir(); let f = path.join(dir, base + ext); for (let i = 2; fs.existsSync(f); i++) f = path.join(dir, `${base} (${i})${ext}`); return f; };
+async function getDoc(ids, pdf) {
+  const pages = []; for (const id of ids) pages.push(await grabPage(id)); const base = 'Skan ' + stamp(), out = [];
+  if (pdf) { const f = freeName(base, '.pdf'); fs.writeFileSync(f, jpegsToPdf(pages)); out.push(f); } else for (const p of pages) { const f = freeName(base, '.jpg'); fs.writeFileSync(f, p); out.push(f); }
+  scans = [...out.map((f) => ({ kind: 'doc', file: f, text: path.basename(f), pages: pdf ? pages.length : 1 })).reverse(), ...scans].slice(0, 30); push();
+}
+/** Schowek komputera → telefon. Tekstów oznaczonych przez menedżery haseł jako prywatne nie wysyłamy. */
+function clipWatch() {
+  clearInterval(clipT); clipT = null; if (!mem.clip) return; try { lastClip = clipboard.readText(); } catch { lastClip = ''; }
+  clipT = setInterval(() => {
+    if (!peer || !info || !info.clip) return;
+    try {
+      const t = clipboard.readText(); if (!t || t === lastClip) return; lastClip = t; if (t.length > 120000) return;
+      if (isWin && clipboard.readBuffer('ExcludeClipboardContentFromMonitorProcessing').length) return;
+      const b = Buffer.from(t), r = peer.request('POST', '/clip', { 'content-length': b.length }, (a) => a.resume()); r.on('error', () => {}); r.end(b);
+    } catch { /* schowek zajęty przez inny program */ }
+  }, 700);
+}
 function end(k) { const r = busy[k]; busy[k] = null; live[k] = false; if (r) r.destroy(); if (k === 'cam') { lastFrame = null; stopCam(); } push(); }
 function again(k, r, e) {
   if (busy[k] !== r) return; busy[k] = null; live[k] = false; why[k] = e || ''; push();
@@ -178,6 +228,10 @@ const cmds = {
     if (o.facing || (o.size && o.size !== was)) { if (busy.cam) { const r = busy.cam; busy.cam = null; r.destroy(); live.cam = false; setTimeout(() => { if (want.cam && !busy.cam) begin('cam'); }, 500); } }
     if ('torch' in o && peer) peer.call('POST', '/cam/set?torch=' + (o.torch ? 1 : 0)).catch(() => {}); push();
   },
+  ctl: (on) => { mem.ctl = !!on; save(); if (on) startKeys(); else { keyLine('r'); stopKeys(); } hear(); push(); },
+  clip: (on) => { mem.clip = !!on; save(); clipWatch(); hear(); push(); },
+  typeCodes: (on) => { mem.typeCodes = !!on; save(); if (on) startKeys(); else stopKeys(); push(); },
+  openCode: (i) => { const s = scans[i]; if (s && s.kind === 'code' && /^https?:\/\//i.test(s.text)) shell.openExternal(s.text); },
   photo: (bytes) => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); const f = path.join(saveDir(), `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}.${z(d.getMinutes())}.${z(d.getSeconds())}.jpg`); fs.writeFileSync(f, Buffer.from(bytes)); return f; },
   showFile: (f) => { if (path.dirname(path.resolve(String(f))) === path.resolve(saveDir())) shell.showItemInFolder(path.resolve(String(f))); },
   mute: (on) => { mute = !!on; push(); },
@@ -191,7 +245,7 @@ ipcMain.on('openUrl', (e, u) => { if (OK_URL.test(String(u))) shell.openExternal
 ipcMain.on('setLang', (e, l, t) => { if (t && typeof t === 'object') { texts = { open: String(t.open), quit: String(t.quit), title: String(t.title) }; if (win) win.setTitle(texts.title); if (tray) makeTray(); } });
 
 /* ---- okno i zasobnik ---- */
-const active = () => drive.on || want.cam || want.mic || want.spk || !!browser;
+const active = () => drive.on || want.cam || want.mic || want.spk || !!browser || (!!peer && (mem.ctl || mem.clip));
 const showWin = () => { if (!win) return create(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); };
 function makeTray() {
   if (!tray) { tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 32, height: 32 })); tray.on('click', showWin); }
@@ -212,7 +266,7 @@ app.on('window-all-closed', () => app.quit());
 let ended = false;
 app.on('before-quit', (e) => {
   if (ended) return; e.preventDefault(); if (quitting) return; quitting = true;
-  for (const k of ['cam', 'mic', 'spk']) { want[k] = false; end(k); } listen.stop(); if (win) win.hide();
+  for (const k of ['cam', 'mic', 'spk']) { want[k] = false; end(k); } listen.stop(); hear(); clearInterval(clipT); if (keysExe) keysExe.stdin.end(); if (win) win.hide();
   Promise.race([drive.stop(20000), new Promise((r) => setTimeout(r, 32000))]).catch(() => {}).then(() => usb.stop()).catch(() => {}).then(() => { if (peer) peer.close(); ended = true; app.quit(); });
 });
 app.whenReady().then(() => {
@@ -221,6 +275,6 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, p, cb) => cb(mine(wc) && ['media', 'display-capture', 'speaker-selection'].includes(p)));
   session.defaultSession.setPermissionCheckHandler((wc, p) => !!mine(wc) && ['media', 'display-capture', 'speaker-selection'].includes(p));
   session.defaultSession.setDisplayMediaRequestHandler((r, cb) => { desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } }).then((s) => cb({ video: s[0], audio: mute ? 'loopbackWithMute' : 'loopback' }), () => cb({})); });
-  create(); look();
+  if (mem.ctl || mem.typeCodes) startKeys(); clipWatch(); create(); look();
 });
 if (process.env.PAKER_TEST) module.exports = { cmds, state };

@@ -1,8 +1,9 @@
-Pierwsza wersja testowa.
+Telefon steruje komputerem i skanuje. Zaktualizuj program na telefonie i na komputerze.
 
-- Pendrive: pamięć telefonu i karta SD jako dysk w Windows
-- Kamera telefonu w Teams, Zoom, OBS i przeglądarkach
-- Mikrofon telefonu i dźwięk komputera w telefonie albo w przeglądarce
-- Wi-Fi w tej samej sieci albo kabel USB, bez chmury i konta
+- Gładzik i klawiatura: ruch, klik, przewijanie, przeciąganie, pisanie po polsku i skróty
+- Pilot do prezentacji: slajdy także przyciskami głośności, czarny ekran, stoper, głośność i odtwarzanie
+- Wspólny schowek: kopiujesz na jednym urządzeniu, wklejasz na drugim
+- Skaner dokumentów do PDF oraz kodów QR i kreskowych; kod może się od razu wpisać tam, gdzie jest kursor
+- Obsługa pilotem telewizora
 
-First test version: phone storage as a Windows drive, phone camera, microphone and speaker, over Wi-Fi or USB, without a cloud or an account.
+Touchpad, keyboard, presentation remote, shared clipboard, document and barcode scanner. Update both the phone and the computer.

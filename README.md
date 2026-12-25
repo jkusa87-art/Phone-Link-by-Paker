@@ -10,6 +10,9 @@ Telefon z Androidem zastąpi pendrive, kamerę, mikrofon i głośnik komputera z
 | Kamera | przednia lub tylna kamera telefonu jako „Paker Phone Camera” w Teams, Zoom, OBS i przeglądarkach; obrót, lustro, latarka, zdjęcia |
 | Mikrofon | mikrofon telefonu; żeby widziały go inne programy, trzeba zainstalować darmowy [VB-CABLE](https://vb-audio.com/Cable/) |
 | Głośnik | dźwięk komputera w telefonie albo w przeglądarce na innych urządzeniach |
+| Gładzik, klawiatura, pilot | mysz, pisanie i skróty z telefonu, zmiana slajdów (także przyciskami głośności), stoper, głośność i odtwarzanie |
+| Wspólny schowek | tekst skopiowany na jednym urządzeniu wklejasz na drugim |
+| Skaner | dokumenty jako PDF (prostowanie, usuwanie cieni) i kody QR/kreskowe na komputer |
 
 ## Jak zacząć
 1. Zainstaluj `Phone-Link-Windows.exe` na komputerze i `Phone-Link-Android.apk` na telefonie (albo oba przez Menedżera Paker).
@@ -24,7 +27,11 @@ Kabel USB: włącz w telefonie debugowanie USB (Opcje programisty) albo tetherin
 - Każdą funkcję można wyłączyć na telefonie, a komputer usunąć z listy w każdej chwili.
 - Słuchanie w przeglądarce idzie zwykłym HTTP pod losowym adresem, więc włączaj je tylko w zaufanej sieci.
 
+- Sterowanie z telefonu, wspólny schowek i wpisywanie kodów są domyślnie wyłączone; włącza się je na komputerze. Haseł oznaczonych przez menedżery haseł schowek nie wysyła.
+
 ## Ograniczenia
+- Telefon nie steruje oknami uruchomionymi jako administrator ani oknem zgody systemu Windows.
+- Android pozwala czytać schowek tylko wtedy, gdy program jest otwarty na telefonie.
 - Windows potrzebuje wirtualnego kabla audio, żeby pokazać mikrofon telefonu innym programom.
 - Wbudowana aplikacja Aparat w Windows może nie pokazywać tej kamery; widzą ją programy używające DirectShow (Teams, Zoom, OBS, przeglądarki).
 - Dysk działa tylko w Windows: nie uruchomisz z niego komputera ani nie podłączysz go do telewizora.
@@ -32,7 +39,7 @@ Kabel USB: włącz w telefonie debugowanie USB (Opcje programisty) albo tetherin
 ## Budowanie
 - Wspólny interfejs: `shared/`, kopiuje go `./sync.sh`. Tłumaczenia: `i18n/*.txt` → `python3 tools/gen-i18n.py`; teksty Androida: `tools/android-strings.py`; instalator: `tools/gen-nsi.py`; ikona: `art/icon.py`.
 - Android: `cd android && gradle assembleDebug`. Komputer: `desktop/helper/parts.ps1`, `desktop/helper/build-cam.ps1`, potem `cd desktop && npm install && npm run dist:win`.
-- Testy: `tests/build-fake.sh && node tests/link.test.js`; w Actions także instalacja na Windows i emulator Androida.
+- Testy: `tests/build-fake.sh && node tests/link.test.js && node tests/tools.test.js`; w Actions także instalacja na Windows i emulator Androida.
 - Wydanie: wersja w `desktop/package.json`, opis w `ZMIANY.md`, najpierw gałąź `podpis-phone-link-vX.Y.Z` w Radio-by-Paker (podpis wspólnym kluczem), potem `wydaj-vX.Y.Z` tutaj, z tego samego commita.
 
 Licencja: GNU GPL v3. [Prywatność](PRIVACY.md) · [Składniki](NOTICE.md) · pakersoft@gmail.com · [pakersoft.com](https://pakersoft.com/?app=phone-link)

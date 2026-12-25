@@ -36,7 +36,7 @@ import java.util.UUID
 
 /** Ustawienia, zgody i stan wspólne dla okna i usługi. */
 object Hub {
-    val FEATURES = listOf("drive", "cam", "mic", "spk")
+    val FEATURES = listOf("drive", "cam", "mic", "spk", "clip")
     @Volatile var service: LinkService? = null
     @Volatile var listener: (() -> Unit)? = null
     @Volatile var pairing: Pair<String, String>? = null // komputer, kod
@@ -47,7 +47,7 @@ object Hub {
     private fun has(c: Context, p: String) = c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     fun perm(c: Context, f: String) = when (f) {
         "drive" -> if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else has(c, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        "cam" -> has(c, Manifest.permission.CAMERA); "mic" -> has(c, Manifest.permission.RECORD_AUDIO); else -> true
+        "cam", "scan" -> has(c, Manifest.permission.CAMERA); "mic" -> has(c, Manifest.permission.RECORD_AUDIO); else -> true
     }
     fun on(c: Context, f: String) = prefs(c).getBoolean("on-$f", f == "spk") && perm(c, f)
     fun setOn(c: Context, f: String, v: Boolean) { prefs(c).edit().putBoolean("on-$f", v).apply(); service?.refresh(); changed() }
@@ -65,6 +65,8 @@ object Hub {
         val on = JSONObject(); val pm = JSONObject(); val us = JSONObject()
         for (f in FEATURES) { on.put(f, on(c, f)); pm.put(f, perm(c, f)); us.put(f, s?.user(f) ?: "") }
         val l = JSONArray(); val p = pcs(c); p.keys().forEach { l.put(JSONObject().put("id", it).put("name", p.optString(it))) }
+        pm.put("scan", perm(c, "scan"))
+        s?.link?.let { (pc, opts) -> o.put("link", JSONObject().put("pc", pc).put("ctl", opts["ctl"] == "1").put("clip", opts["clip"] == "1")) }
         return o.put("on", on).put("perm", pm).put("using", us).put("pcs", l)
     }
     /** Teksty w języku wybranym w programie. */
@@ -130,6 +132,31 @@ class LinkService : Service(), Phone {
     }
     fun refresh() { foreground() }
     fun user(f: String) = synchronized(users) { users[f]?.lastOrNull() }
+    @Volatile var link: Pair<String, Map<String, String>>? = null
+    fun emit(line: String) = server?.emit(line) ?: false
+
+    /* ---- wspólny schowek: Android pozwala go czytać tylko, gdy program jest na ekranie ---- */
+    private var lastClip: String? = null; private var clipTime = 0L
+    fun sendClip() {
+        if (!Hub.on(this, "clip") || link?.second?.get("clip") != "1") return
+        val cm = getSystemService(android.content.ClipboardManager::class.java); val d = cm.primaryClipDescription ?: return
+        if (d.timestamp == clipTime) return; clipTime = d.timestamp
+        if (d.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true || !(d.hasMimeType("text/*"))) return // haseł nie wysyłamy
+        val t = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString() ?: return
+        if (t.isEmpty() || t == lastClip || t.length > Server.CLIP / 4) return
+        lastClip = t; emit(JSONObject().put("t", "clip").put("s", t).toString())
+    }
+    override fun clip(text: String) {
+        if (text == lastClip) return; lastClip = text
+        Handler(Looper.getMainLooper()).post { val cm = getSystemService(android.content.ClipboardManager::class.java); try { cm.setPrimaryClip(android.content.ClipData.newPlainText("Paker", text)); clipTime = cm.primaryClipDescription?.timestamp ?: 0 } catch (e: RuntimeException) { Log.w("PhoneLink", "clip", e) } }
+    }
+    override fun listening(pc: String?, opts: Map<String, String>) { link = pc?.let { it to opts }; Hub.changed() }
+
+    /* ---- zeskanowane strony czekają na komputer w pamięci podręcznej ---- */
+    private val outDir by lazy { File(cacheDir, "strony").apply { deleteRecursively(); mkdirs() } }
+    fun addPage(b: ByteArray): String { val id = UUID.randomUUID().toString().replace("-", ""); File(outDir, id).writeBytes(b); return id }
+    override fun page(id: String): ByteArray? { if (!Regex("[0-9a-f]{32}").matches(id)) return null; val f = File(outDir, id); return if (f.exists()) f.readBytes().also { f.delete() } else null }
+
     fun remove(hash: String) { removePc(hash); server?.drop(hash) }
 
     /* ---- Phone ---- */
@@ -139,7 +166,7 @@ class LinkService : Service(), Phone {
     override fun info(): Map<String, Any?> {
         wake?.acquire(20_000) // komputer pyta co kilka sekund; gdy przestaje, telefon może znowu spać
         val b = getSystemService(BatteryManager::class.java); val d = Environment.getExternalStorageDirectory()
-        return mapOf("name" to name(), "version" to version(), "battery" to b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY), "charging" to b.isCharging, "free" to d.usableSpace, "total" to d.totalSpace, "readOnly" to Hub.readOnly(this)) + Hub.FEATURES.associateWith { Hub.on(this, it) }
+        return mapOf("name" to name(), "version" to version(), "battery" to b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY), "charging" to b.isCharging, "free" to d.usableSpace, "total" to d.totalSpace, "readOnly" to Hub.readOnly(this)) + Hub.FEATURES.associateWith { Hub.on(this, it) } + ("ctl" to true)
     }
     override fun on(what: String) = Hub.on(this, what)
     override fun dav(): Dav {

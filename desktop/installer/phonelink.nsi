@@ -264,6 +264,7 @@ Section "Program" SecMain
   nsExec::Exec 'taskkill /im "paker-rclone.exe" /f'
   nsExec::Exec 'taskkill /im "paker-adb.exe" /f'
   nsExec::Exec 'taskkill /im "PakerCam.exe" /f'
+  nsExec::Exec 'taskkill /im "PakerKeys.exe" /f'
   Sleep 400
   ${GetFileName} "$INSTDIR" $0
   ${If} $0 != "Phone as USB Drive by Paker"
@@ -353,6 +354,7 @@ Section "Uninstall"
   nsExec::Exec 'taskkill /im "paker-rclone.exe" /f'
   nsExec::Exec 'taskkill /im "paker-adb.exe" /f'
   nsExec::Exec 'taskkill /im "PakerCam.exe" /f'
+  nsExec::Exec 'taskkill /im "PakerKeys.exe" /f'
   Sleep 300
   nsExec::Exec 'netsh advfirewall firewall delete rule name="Phone as USB Drive by Paker"'
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}"

@@ -52,19 +52,36 @@ class MainActivity : Activity() {
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean { if (r.url.host == HOST) return false; open(r.url.toString()); return true }
             override fun onPageFinished(v: WebView, url: String) { ready = true; push() }
         }
+        web.settings.mediaPlaybackRequiresUserGesture = false
+        web.webChromeClient = object : android.webkit.WebChromeClient() { // podgląd skanera
+            override fun onPermissionRequest(r: android.webkit.PermissionRequest) {
+                val v = android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                if (r.origin.host == HOST && r.resources.contentEquals(arrayOf(v)) && Hub.perm(this@MainActivity, "scan")) r.grant(arrayOf(v)) else r.deny()
+            }
+        }
         web.addJavascriptInterface(Bridge(), "PakerAndroid")
         val root = FrameLayout(this); root.addView(web, FrameLayout.LayoutParams(-1, -1)); setContentView(PakerEdge.wrap(this, root))
         web.loadUrl("https://$HOST/assets/index.html")
         net = object : ConnectivityManager.NetworkCallback() { override fun onLinkPropertiesChanged(n: Network, l: LinkProperties) = Hub.changed(); override fun onLost(n: Network) = Hub.changed() }
         try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(net!!) } catch (_: Exception) { net = null }
     }
-    override fun onStart() { super.onStart(); visible = true; Hub.listener = { push() } }
+    override fun onStart() { super.onStart(); visible = true; Hub.listener = { push() }; getSystemService(android.content.ClipboardManager::class.java).addPrimaryClipChangedListener(clipChanged) }
     override fun onResume() {
         super.onResume()
         waiting?.let { if (it == "drive" && Hub.perm(this, it)) { waiting = null; Hub.setOn(this, it, true) } }
         Hub.service?.refresh(); push()
     }
-    override fun onStop() { visible = false; Hub.listener = null; super.onStop() }
+    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) web.postDelayed({ if (hasWindowFocus()) Hub.service?.sendClip() }, 300) }
+    private val clipChanged = android.content.ClipboardManager.OnPrimaryClipChangedListener { if (hasWindowFocus()) Hub.service?.sendClip() }
+    private var slides = false
+    /** W pilocie do prezentacji przyciski głośności zmieniają slajdy. */
+    override fun dispatchKeyEvent(e: android.view.KeyEvent): Boolean {
+        val k = when (e.keyCode) { android.view.KeyEvent.KEYCODE_VOLUME_DOWN -> "PageDown"; android.view.KeyEvent.KEYCODE_VOLUME_UP -> "PageUp"; else -> null }
+        if (!slides || k == null || Hub.service?.link == null) return super.dispatchKeyEvent(e)
+        if (e.action == android.view.KeyEvent.ACTION_DOWN && e.repeatCount == 0) Hub.service?.emit("{\"t\":\"k\",\"k\":\"$k\"}")
+        return true
+    }
+    override fun onStop() { visible = false; Hub.listener = null; getSystemService(android.content.ClipboardManager::class.java).removePrimaryClipChangedListener(clipChanged); super.onStop() }
     override fun onDestroy() { net?.let { try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } catch (_: Exception) {} }; web.destroy(); super.onDestroy() }
 
     @Deprecated("Deprecated in Java")
@@ -84,7 +101,7 @@ class MainActivity : Activity() {
         waiting = f
         when (f) {
             "drive" -> if (Build.VERSION.SDK_INT >= 30) go(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")), Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) else requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), PERM)
-            "cam" -> requestPermissions(arrayOf(Manifest.permission.CAMERA), PERM)
+            "cam", "scan" -> requestPermissions(arrayOf(Manifest.permission.CAMERA), PERM)
             "mic" -> requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PERM)
         }
     }
@@ -92,8 +109,8 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(code, p, r)
         if (code == NOTIF) { if (startAfter) start(); return }
         val f = waiting ?: return; waiting = null
-        if (Hub.perm(this, f)) Hub.setOn(this, f, true)
-        else if (p.isNotEmpty() && !shouldShowRequestPermissionRationale(p[0])) go(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) // odmowa na stałe: zostaje ustawienie systemu
+        if (f == "scan") { if (Hub.perm(this, f)) { push(); return } } else if (Hub.perm(this, f)) { Hub.setOn(this, f, true); push(); return }
+        if (p.isNotEmpty() && !shouldShowRequestPermissionRationale(p[0])) go(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) // odmowa na stałe: zostaje ustawienie systemu
         push()
     }
 
@@ -103,6 +120,13 @@ class MainActivity : Activity() {
         @JavascriptInterface fun version(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
         @JavascriptInterface fun openUrl(u: String) { runOnUiThread { open(u) } }
         @JavascriptInterface fun setLang(l: String) { Hub.prefs(this@MainActivity).edit().putString("lang", l).apply(); runOnUiThread { Hub.service?.refresh() } }
+        /** Zdarzenie do komputera (ruch palca, klawisz, kod). Bez przełączania wątku, żeby nie było opóźnienia. */
+        @JavascriptInterface fun ev(line: String): Boolean = line.length < 600_000 && !line.contains('\n') && Hub.service?.emit(line) == true
+        /** Strona dokumentu (JPEG w base64) → identyfikator, pod którym odbierze ją komputer. */
+        @JavascriptInterface fun page(b64: String): String = try { Hub.service?.addPage(android.util.Base64.decode(b64, android.util.Base64.DEFAULT)) ?: "" } catch (_: Exception) { "" }
+        /** Kod kreskowy lub QR w obrazie w odcieniach szarości; "" gdy go nie ma. */
+        @JavascriptInterface fun decode(w: Int, h: Int, b64: String): String = try { Codes.read(android.util.Base64.decode(b64, android.util.Base64.DEFAULT), w, h) } catch (_: Exception) { "" }
+        @JavascriptInterface fun buzz() { try { @Suppress("DEPRECATION") (getSystemService(VIBRATOR_SERVICE) as android.os.Vibrator).vibrate(android.os.VibrationEffect.createOneShot(40, android.os.VibrationEffect.DEFAULT_AMPLITUDE)) } catch (_: Exception) {} }
         @JavascriptInterface fun cmd(name: String, arg: String) { runOnUiThread { if (!isDestroyed) run(name, arg) } }
         private fun run(name: String, arg: String) {
             val c = this@MainActivity
@@ -110,7 +134,8 @@ class MainActivity : Activity() {
                 "start" -> if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !startAfter) { startAfter = true; requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIF) } else start()
                 "stop" -> stopService(Intent(c, LinkService::class.java))
                 "feature" -> { val (f, v) = arg.split(':'); if (f in Hub.FEATURES) Hub.setOn(c, f, v == "1") }
-                "ask" -> if (arg in Hub.FEATURES) ask(arg)
+                "ask" -> if (arg in Hub.FEATURES || arg == "scan") ask(arg)
+                "tab" -> { slides = arg == "pilot"; val on = arg in setOf("pad", "keys", "pilot", "scan"); if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
                 "readOnly" -> { Hub.prefs(c).edit().putBoolean("readOnly", arg == "1").apply(); push() }
                 "removePc" -> { val s = Hub.service; if (s != null) s.remove(arg) else Hub.editPcs(c) { it.remove(arg) } }
                 "pair" -> { val a = Hub.answer; Hub.pairing = null; Hub.answer = null; shownCode = null; if (a != null) Thread { a(arg == "1") }.start() }

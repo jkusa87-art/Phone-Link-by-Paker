@@ -8,6 +8,7 @@
 | Android Debug Bridge (adb) | Apache 2.0, `resources/adb/NOTICE.txt` | https://android.googlesource.com/platform/packages/modules/adb |
 | Electron, Chromium | MIT, BSD i inne, `LICENSES.chromium.html` | https://github.com/electron/electron |
 | QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase | MIT | http://www.d-project.com/ |
+| ZXing core | Apache 2.0 | https://github.com/zxing/zxing |
 | AndroidX WebKit, Kotlin | Apache 2.0 | https://developer.android.com/jetpack/androidx |
 
 VB-CABLE nie jest częścią programu; użytkownik pobiera go sam ze strony producenta. / VB-CABLE is not part of this program; users get it from its maker.

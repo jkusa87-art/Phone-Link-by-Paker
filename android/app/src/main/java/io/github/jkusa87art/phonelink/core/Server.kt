@@ -47,6 +47,12 @@ interface Phone {
     fun addPc(pc: String, hash: String)
     fun removePc(hash: String)
     fun using(what: String, pc: String, on: Boolean)
+    /** Komputer przysłał tekst do wspólnego schowka. */
+    fun clip(text: String)
+    /** Zeskanowana strona czekająca na odebranie; po odebraniu znika. */
+    fun page(id: String): ByteArray?
+    /** Komputer nasłuchuje zdarzeń (gładzik, klawiatura, skaner); opts: co ma włączone u siebie. pc = null: przestał. */
+    fun listening(pc: String?, opts: Map<String, String>)
 }
 
 class Server(private val phone: Phone, private val identity: Identity, private val port: Int = PORT, private val udp: Int = UDP) : Closeable {
@@ -139,8 +145,34 @@ class Server(private val phone: Phone, private val identity: Identity, private v
                 phone.speaker().use { s -> val b = ByteArray(7680); while (true) { val n = q.body.read(b); if (n < 0) break; if (!phone.on("spk")) throw IOException("off"); s.play(b, n) } }
                 r.send(200, "{}")
             } }
+            q.rawPath == "/events" -> events(pc, q, r)
+            q.rawPath == "/clip" && q.method == "POST" -> {
+                need("clip"); val o = java.io.ByteArrayOutputStream(); val b = ByteArray(8192)
+                while (true) { val n = q.body.read(b); if (n < 0) break; o.write(b, 0, n); if (o.size() > CLIP) throw HttpError(413) }
+                phone.clip(o.toString("UTF-8")); r.send(200, "{}")
+            }
+            q.rawPath.startsWith("/page/") -> { val b = phone.page(q.rawPath.substring(6)) ?: throw HttpError(404); r.start(200, "image/jpeg", b.size.toLong()); r.stream().write(b); r.stream().flush() }
             else -> throw HttpError(404)
         }
+    }
+
+    /* ---- zdarzenia z telefonu do komputera: jedna linia JSON na zdarzenie. Dostaje je tylko komputer, który połączył się ostatni. ---- */
+    private class Listener { val q = java.util.concurrent.LinkedBlockingQueue<String>(2000); @Volatile var end = false }
+    private val evLock = Any()
+    @Volatile private var ears: Listener? = null
+    /** false: żaden komputer nie słucha. */
+    fun emit(line: String): Boolean { val l = ears ?: return false; return l.q.offer(line) }
+    private fun events(pc: String, q: Request, r: Response) {
+        val me = Listener()
+        synchronized(evLock) { ears?.let { it.end = true; it.q.offer("") }; ears = me; phone.listening(pc, q.query) }
+        try {
+            r.start(200, "application/x-ndjson", null); val o = r.stream()
+            while (!me.end) {
+                var l = me.q.poll(5, TimeUnit.SECONDS) ?: "" // pusta linia co 5 s: wykrywa zerwane połączenie
+                while (true) { o.write(l.toByteArray()); o.write(10); l = me.q.poll() ?: break }
+                o.flush()
+            }
+        } finally { synchronized(evLock) { if (ears === me) { ears = null; phone.listening(null, emptyMap()) } } }
     }
     private inline fun use(what: String, pc: String, f: () -> Unit) { phone.using(what, pc, true); try { f() } finally { phone.using(what, pc, false) } }
 
@@ -188,6 +220,7 @@ class Server(private val phone: Phone, private val identity: Identity, private v
     companion object {
         const val PORT = 47800
         const val UDP = 47801
+        const val CLIP = 512 * 1024
         const val HELLO = "PAKER-PHONE-LINK?1"
         private fun rnd(n: Int) = ByteArray(n).also { SecureRandom().nextBytes(it) }
         fun hash(token: String) = hex(Identity.sha256(token.toByteArray()))

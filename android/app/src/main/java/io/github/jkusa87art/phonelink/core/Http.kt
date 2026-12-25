@@ -110,6 +110,6 @@ class Response(private val out: OutputStream, private val head: Boolean) {
     fun stream(): OutputStream = out
 
     private companion object {
-        val REASON = mapOf(200 to "OK", 201 to "Created", 204 to "No Content", 206 to "Partial Content", 207 to "Multi-Status", 400 to "Bad Request", 401 to "Unauthorized", 403 to "Forbidden", 404 to "Not Found", 405 to "Method Not Allowed", 409 to "Conflict", 412 to "Precondition Failed", 416 to "Range Not Satisfiable", 423 to "Locked", 429 to "Too Many Requests", 500 to "Internal Server Error", 507 to "Insufficient Storage")
+        val REASON = mapOf(200 to "OK", 201 to "Created", 204 to "No Content", 206 to "Partial Content", 207 to "Multi-Status", 400 to "Bad Request", 401 to "Unauthorized", 403 to "Forbidden", 404 to "Not Found", 405 to "Method Not Allowed", 409 to "Conflict", 412 to "Precondition Failed", 413 to "Content Too Large", 416 to "Range Not Satisfiable", 423 to "Locked", 429 to "Too Many Requests", 500 to "Internal Server Error", 507 to "Insufficient Storage")
     }
 }

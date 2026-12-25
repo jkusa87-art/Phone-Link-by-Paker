@@ -12,7 +12,7 @@ $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $ts = if (Test-Path "$vs\VC\Tools\MSVC") { $v = (Get-ChildItem "$vs\VC\Tools\MSVC" | Sort-Object Name | Select-Object -Last 1).Name; if ($v -ge '14.50') { 'v145' } elseif ($v -ge '14.30') { 'v143' } else { 'v142' } }
 $ms = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
 $env:_CL_ = '/MT' # bez dodatkowych bibliotek Visual C++ u użytkownika
-New-Item -ItemType Directory -Force "$out\x64", "$out\x86" | Out-Null
+New-Item -ItemType Directory -Force "$out\x64", "$out\x86", "$root\desktop\vendor\keys" | Out-Null
 foreach ($p in @(@('x64', 'x64'), @('Win32', 'x86'))) {
   & $ms "$src\softcam.sln" /m /v:m /t:softcam /p:Configuration=Release "/p:Platform=$($p[0])" "/p:PlatformToolset=$ts"
   if ($LASTEXITCODE) { throw 'msbuild' }
@@ -22,7 +22,7 @@ foreach ($p in @(@('x64', 'x64'), @('Win32', 'x86'))) {
 }
 Copy-Item "$src\LICENSE" "$out\softcam-LICENSE.txt"
 $bat = "$env:RUNNER_TEMP\cam.cmd"
-@("@call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul", "@cl /nologo /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /utf-8 `"$root\desktop\helper\PakerCam.cpp`" /Fo`"$env:RUNNER_TEMP\PakerCam.obj`" /Fe:`"$out\x64\PakerCam.exe`"") | Set-Content $bat -Encoding ascii
+@("@call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul", "@cl /nologo /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /utf-8 `"$root\desktop\helper\PakerCam.cpp`" /Fo`"$env:RUNNER_TEMP\PakerCam.obj`" /Fe:`"$out\x64\PakerCam.exe`" || exit /b 1", "@cl /nologo /O2 /EHsc /MT /utf-8 `"$root\desktop\helper\PakerKeys.cpp`" /Fo`"$env:RUNNER_TEMP\PakerKeys.obj`" /Fe:`"$root\desktop\vendor\keys\PakerKeys.exe`"") | Set-Content $bat -Encoding ascii
 cmd /c $bat
 if ($LASTEXITCODE) { throw 'cl' }
 Get-ChildItem $out -Recurse | Select-Object FullName, Length
