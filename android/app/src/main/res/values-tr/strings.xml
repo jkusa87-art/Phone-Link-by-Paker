@@ -6,6 +6,8 @@
     <string name="n_on">Bilgisayarınız için hazır</string>
     <string name="n_use">Kullanan: %1$s</string>
     <string name="n_pair">“%1$s” bağlanmak istiyor – yanıtlamak için dokunun</string>
+    <string name="n_screen">“%1$s” ekranını göstermek için dokunun</string>
+    <string name="again">Bitirmek için tekrar geri tuşuna basın</string>
     <string name="n_stop">Kapat</string>
     <string name="sd">SD kart</string>
 </resources>

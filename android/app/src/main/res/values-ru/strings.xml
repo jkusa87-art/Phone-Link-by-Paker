@@ -6,6 +6,8 @@
     <string name="n_on">Готово к подключению компьютера</string>
     <string name="n_use">Использует: %1$s</string>
     <string name="n_pair">«%1$s» хочет подключиться – нажмите, чтобы ответить</string>
+    <string name="n_screen">Нажмите, чтобы показать экран «%1$s»</string>
+    <string name="again">Нажмите «Назад» ещё раз, чтобы завершить</string>
     <string name="n_stop">Выключить</string>
     <string name="sd">Карта SD</string>
 </resources>

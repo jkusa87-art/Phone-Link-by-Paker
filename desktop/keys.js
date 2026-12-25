@@ -14,4 +14,18 @@ function lines(e) {
     default: return [];
   }
 }
-module.exports = { KEYS, lines };
+/** Dotyk na obrazie ekranu: x, y od 0 do 1 → piksele pokazywanego monitora r = {x, y, w, h}. */
+function touch(e, r) {
+  if (!r) return []; if (e.a === 'w') return lines({ t: 'w', x: e.x, y: e.y });
+  const f = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0; }, at = 'a ' + Math.min(r.x + r.w - 1, Math.round(r.x + f(e.x) * r.w)) + ' ' + Math.min(r.y + r.h - 1, Math.round(r.y + f(e.y) * r.h));
+  const o = { m: [at], d: [at, 'b 0 1'], u: [at, 'b 0 0'], c: [at, 'b 0 1', 'b 0 0'], r: [at, 'b 1 1', 'b 1 0'] }; return Object.hasOwn(o, e.a) ? o[e.a] : [];
+}
+/* ---- pad: b – przyciski XInput, l r – spusty 0..255, x y u v – gałki -32767..32767 (y w górę dodatnie) ---- */
+const PAD0 = { b: 0, l: 0, r: 0, x: 0, y: 0, u: 0, v: 0 };
+const pad = (e) => ({ b: num(e.b, 65535) & 0xf3ff, l: Math.max(0, num(e.l || 0, 255)), r: Math.max(0, num(e.r || 0, 255)), x: num(e.x || 0, 32767), y: num(e.y || 0, 32767), u: num(e.u || 0, 32767), v: num(e.v || 0, 32767) });
+const padLine = (p) => ['g', p.b, p.l, p.r, p.x, p.y, p.u, p.v].join(' ');
+/** Pad udający klawiaturę: krzyżak = strzałki, lewa gałka = WSAD, A = spacja, B = Esc, X = Ctrl, Y = Shift, LB/RB = Q/E, Start = Enter, Back = Tab. */
+const PADKEYS = [[1, 'ArrowUp'], [2, 'ArrowDown'], [4, 'ArrowLeft'], [8, 'ArrowRight'], [0x10, 'Enter'], [0x20, 'Tab'], [0x100, 'Q'], [0x200, 'E'], [0x1000, 'Space'], [0x2000, 'Escape'], [0x4000, 'Ctrl'], [0x8000, 'Shift'], [0x40, 'C'], [0x80, 'V']];
+function padHeld(p) { const s = new Set(); for (const [m, k] of PADKEYS) if (p.b & m) s.add(k); if (p.y > 14000) s.add('W'); if (p.y < -14000) s.add('S'); if (p.x < -14000) s.add('A'); if (p.x > 14000) s.add('D'); return s; }
+function padKeys(was, now) { const a = padHeld(was), b = padHeld(now), o = []; for (const k of a) if (!b.has(k)) o.push('k ' + KEYS[k] + ' 0'); for (const k of b) if (!a.has(k)) o.push('k ' + KEYS[k] + ' 1'); if ((was.r > 60) !== (now.r > 60)) o.push('b 0 ' + (now.r > 60 ? 1 : 0)); if ((was.l > 60) !== (now.l > 60)) o.push('b 1 ' + (now.l > 60 ? 1 : 0)); return o; }
+module.exports = { KEYS, lines, touch, pad, padLine, padKeys, PAD0 };

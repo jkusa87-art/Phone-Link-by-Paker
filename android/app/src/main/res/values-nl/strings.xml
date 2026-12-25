@@ -6,6 +6,8 @@
     <string name="n_on">Klaar voor uw computer</string>
     <string name="n_use">In gebruik door %1$s</string>
     <string name="n_pair">“%1$s” wil verbinden – tik om te antwoorden</string>
+    <string name="n_screen">Tik om het scherm van “%1$s” te tonen</string>
+    <string name="again">Druk nogmaals op Terug om te stoppen</string>
     <string name="n_stop">Uitschakelen</string>
     <string name="sd">SD-kaart</string>
 </resources>

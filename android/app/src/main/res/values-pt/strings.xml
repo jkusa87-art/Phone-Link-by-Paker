@@ -6,6 +6,8 @@
     <string name="n_on">Pronto para o computador</string>
     <string name="n_use">Em uso por %1$s</string>
     <string name="n_pair">«%1$s» quer ligar-se – toque para responder</string>
+    <string name="n_screen">Toque para mostrar o ecrã de «%1$s»</string>
+    <string name="again">Prima Voltar outra vez para terminar</string>
     <string name="n_stop">Desligar</string>
     <string name="sd">Cartão SD</string>
 </resources>

@@ -36,7 +36,7 @@ import java.util.UUID
 
 /** Ustawienia, zgody i stan wspólne dla okna i usługi. */
 object Hub {
-    val FEATURES = listOf("drive", "cam", "mic", "spk", "clip")
+    val FEATURES = listOf("drive", "cam", "mic", "spk", "clip", "screen")
     @Volatile var service: LinkService? = null
     @Volatile var listener: (() -> Unit)? = null
     @Volatile var pairing: Pair<String, String>? = null // komputer, kod
@@ -49,7 +49,7 @@ object Hub {
         "drive" -> if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else has(c, Manifest.permission.WRITE_EXTERNAL_STORAGE)
         "cam", "scan" -> has(c, Manifest.permission.CAMERA); "mic" -> has(c, Manifest.permission.RECORD_AUDIO); else -> true
     }
-    fun on(c: Context, f: String) = prefs(c).getBoolean("on-$f", f == "spk") && perm(c, f)
+    fun on(c: Context, f: String) = prefs(c).getBoolean("on-$f", f == "spk" || f == "screen") && perm(c, f)
     fun setOn(c: Context, f: String, v: Boolean) { prefs(c).edit().putBoolean("on-$f", v).apply(); service?.refresh(); changed() }
     fun readOnly(c: Context) = prefs(c).getBoolean("readOnly", false)
     @Synchronized fun pcs(c: Context): JSONObject = try { JSONObject(prefs(c).getString("pcs", "{}")!!) } catch (_: Exception) { JSONObject() }
@@ -66,7 +66,7 @@ object Hub {
         for (f in FEATURES) { on.put(f, on(c, f)); pm.put(f, perm(c, f)); us.put(f, s?.user(f) ?: "") }
         val l = JSONArray(); val p = pcs(c); p.keys().forEach { l.put(JSONObject().put("id", it).put("name", p.optString(it))) }
         pm.put("scan", perm(c, "scan"))
-        s?.link?.let { (pc, opts) -> o.put("link", JSONObject().put("pc", pc).put("ctl", opts["ctl"] == "1").put("clip", opts["clip"] == "1")) }
+        s?.link?.let { (pc, opts) -> o.put("link", JSONObject().put("pc", pc).put("ctl", opts["ctl"] == "1").put("clip", opts["clip"] == "1").put("game", opts["game"] == "1")) }
         return o.put("on", on).put("perm", pm).put("using", us).put("pcs", l)
     }
     /** Teksty w języku wybranym w programie. */
@@ -166,7 +166,7 @@ class LinkService : Service(), Phone {
     override fun info(): Map<String, Any?> {
         wake?.acquire(20_000) // komputer pyta co kilka sekund; gdy przestaje, telefon może znowu spać
         val b = getSystemService(BatteryManager::class.java); val d = Environment.getExternalStorageDirectory()
-        return mapOf("name" to name(), "version" to version(), "battery" to b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY), "charging" to b.isCharging, "free" to d.usableSpace, "total" to d.totalSpace, "readOnly" to Hub.readOnly(this)) + Hub.FEATURES.associateWith { Hub.on(this, it) } + ("ctl" to true)
+        return mapOf("name" to name(), "version" to version(), "battery" to b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY), "charging" to b.isCharging, "free" to d.usableSpace, "total" to d.totalSpace, "readOnly" to Hub.readOnly(this)) + Hub.FEATURES.associateWith { Hub.on(this, it) } + ("ctl" to true) + ("game" to true) + screenSize()
     }
     override fun on(what: String) = Hub.on(this, what)
     override fun dav(): Dav {
@@ -178,6 +178,19 @@ class LinkService : Service(), Phone {
     override fun cameraSet(q: Map<String, String>) { q["torch"]?.let { t -> synchronized(users) { cam }?.torch(t == "1") } }
     override fun mic() = MicSource()
     override fun speaker() = SpeakerSink()
+    /** Rozmiar ekranu telefonu trzymanego poziomo. */
+    private fun screenSize(): Map<String, Any?> {
+        val p = android.graphics.Point(); @Suppress("DEPRECATION") (getSystemService(WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay.getRealSize(p)
+        return mapOf("sw" to maxOf(p.x, p.y), "sh" to minOf(p.x, p.y))
+    }
+    override fun screen(pc: String, q: Map<String, String>): ScreenSink {
+        val w = q["w"]?.toIntOrNull()?.takeIf { it in 160..4096 } ?: throw io.github.jkusa87art.phonelink.core.HttpError(400); val h = q["h"]?.toIntOrNull()?.takeIf { it in 120..4096 } ?: throw io.github.jkusa87art.phonelink.core.HttpError(400)
+        val s = ScreenSink(w, h, if (q["c"] == "vp8") "video/x-vnd.on2.vp8" else "video/avc", q["touch"] == "1", ::emit) { s -> ScreenSink.now.compareAndSet(s, null); getSystemService(NotificationManager::class.java).cancel(3); ScreenActivity.changed(); Hub.changed() }
+        ScreenSink.now.getAndSet(s)?.close(); ScreenActivity.changed(); Hub.changed() // okno otworzy MainActivity, jeśli jest na wierzchu
+        if (!MainActivity.visible && !ScreenActivity.alive) getSystemService(NotificationManager::class.java).notify(3, Notification.Builder(this, "pair").setSmallIcon(R.drawable.ic_note).setContentTitle(Hub.texts(this).getString(R.string.n_screen, pc)).setAutoCancel(true)
+            .setContentIntent(PendingIntent.getActivity(this, 4, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)).build())
+        return s
+    }
     override fun askPair(pc: String, code: String, answer: (Boolean) -> Unit) {
         Hub.pairing = pc to code; Hub.answer = answer; Hub.changed()
         if (!MainActivity.visible) {

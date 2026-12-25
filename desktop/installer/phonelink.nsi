@@ -265,6 +265,8 @@ Section "Program" SecMain
   nsExec::Exec 'taskkill /im "paker-adb.exe" /f'
   nsExec::Exec 'taskkill /im "PakerCam.exe" /f'
   nsExec::Exec 'taskkill /im "PakerKeys.exe" /f'
+  nsExec::Exec 'taskkill /im "PakerPad.exe" /f'
+  nsExec::Exec 'taskkill /im "PakerScreen.exe" /f'
   Sleep 400
   ${GetFileName} "$INSTDIR" $0
   ${If} $0 != "Phone as USB Drive by Paker"
@@ -355,10 +357,14 @@ Section "Uninstall"
   nsExec::Exec 'taskkill /im "paker-adb.exe" /f'
   nsExec::Exec 'taskkill /im "PakerCam.exe" /f'
   nsExec::Exec 'taskkill /im "PakerKeys.exe" /f'
+  nsExec::Exec 'taskkill /im "PakerPad.exe" /f'
+  nsExec::Exec 'taskkill /im "PakerScreen.exe" /f'
   Sleep 300
   nsExec::Exec 'netsh advfirewall firewall delete rule name="Phone as USB Drive by Paker"'
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\App Paths\${EXE}"
   DeleteRegKey HKLM "Software\Paker\PhoneLink"
+  ; sterowniki drugiego monitora i pada, ale tylko zainstalowane przez ten program
+  nsExec::Exec '"$INSTDIR\resources\keys\PakerScreen.exe" remove'
   nsExec::Exec '"$WINDIR\Sysnative\regsvr32.exe" /u /s "$INSTDIR\resources\cam\x64\softcam.dll"'
   nsExec::Exec '"$WINDIR\SysWOW64\regsvr32.exe" /u /s "$INSTDIR\resources\cam\x86\softcam.dll"'
   !insertmacro PakerUsunSkroty "$INSTDIR\${EXE}" all

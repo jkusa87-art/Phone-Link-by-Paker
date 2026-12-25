@@ -1,10 +1,13 @@
 'use strict';
 /* Klawisze, PDF i przetwarzanie skanu. */
-const assert = require('assert'); const { lines } = require('../desktop/keys.js'), { jpegsToPdf, dims } = require('../desktop/pdf.js'), S = require('../shared/scan.js'), fs = require('fs'), path = require('path');
+const assert = require('assert'); const { lines, touch, pad, padLine, padKeys, PAD0 } = require('../desktop/keys.js'), { jpegsToPdf, dims } = require('../desktop/pdf.js'), S = require('../shared/scan.js'), fs = require('fs'), path = require('path');
 assert.deepEqual(lines({ t: 'm', x: 3.6, y: -99999 }), ['m 4 -4000']); assert.deepEqual(lines({ t: 'k', k: 'Ctrl+C' }), ['k 17 1', 'k 67 1', 'k 67 0', 'k 17 0']); assert.deepEqual(lines({ t: 'k', k: 'constructor' }), []); assert.deepEqual(lines({ t: 'k', k: 'Ctrl+Foo' }), []);
 assert.deepEqual(lines({ t: 'x', s: 'aż\n' }), ['u 97', 'u 380', 'k 13 1', 'k 13 0']); assert.deepEqual(lines({ t: 'x', s: '😀' }), ['u 55357', 'u 56832']); assert.deepEqual(lines({ t: 'b', b: '0 1\nk 91 1' }), []); assert.ok(lines({ t: 'k', k: 'Backspace', n: 1e9 }).length === 400); assert.deepEqual(lines({ t: 'q' }), []);
 const j = fs.readFileSync(path.join(__dirname, 'test.jpg')); assert.deepEqual(dims(j), { w: 1280, h: 720, n: 3 }); const pdf = jpegsToPdf([j, j, j]); fs.writeFileSync(path.join(require('os').tmpdir(), 'paker-test.pdf'), pdf); const x = +/startxref\n(\d+)/.exec(pdf.toString('latin1'))[1]; assert.equal(pdf.toString('latin1', x, x + 4), 'xref');
 for (const m of pdf.toString('latin1', x).matchAll(/^(\d{10}) 00000 n/gm)) assert.match(pdf.toString('latin1', +m[1], +m[1] + 12), /^\d+ 0 obj/);
+const R = { x: -1600, y: 100, w: 1600, h: 720 }; assert.deepEqual(touch({ a: 'c', x: .5, y: .5 }, R), ['a -800 460', 'b 0 1', 'b 0 0']); assert.deepEqual(touch({ a: 'm', x: 9, y: 'x' }, R), ['a -1 100']); assert.deepEqual(touch({ a: 'constructor', x: 0, y: 0 }, R), []); assert.deepEqual(touch({ a: 'c' }, null), []); assert.deepEqual(touch({ a: 'w', x: 0, y: 40 }, R), ['w 40 0']);
+assert.equal(padLine(pad({ b: 0x1000, l: 900, x: -99999, y: 32767 })), 'g 4096 255 0 -32767 32767 0 0'); assert.equal(padLine(pad({ b: 'a\nk', y: {} })), 'g 0 0 0 0 0 0 0');
+const pw = pad({ b: 0x1001, y: 20000, r: 255 }); assert.deepEqual(padKeys(PAD0, pw), ['k 38 1', 'k 32 1', 'k 87 1', 'b 0 1']); assert.deepEqual(padKeys(pw, pw), []); assert.deepEqual(padKeys(pw, PAD0), ['k 38 0', 'k 32 0', 'k 87 0', 'b 0 0']);
 /* kartka w perspektywie na ciemnym tle, z cieniem i kreską */
 const W = 960, H = 720, q = [[200, 80], [760, 130], [820, 640], [150, 600]], im = { width: W, height: H, data: new Uint8ClampedArray(W * H * 4) }, g = new Uint8Array(240 * 180);
 const inside = (x, y) => q.every((a, i) => { const b = q[(i + 1) % 4]; return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) >= 0; });

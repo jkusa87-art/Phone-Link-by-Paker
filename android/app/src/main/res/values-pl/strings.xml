@@ -6,6 +6,8 @@
     <string name="n_on">Gotowy na połączenie z komputerem</string>
     <string name="n_use">Używa: %1$s</string>
     <string name="n_pair">„%1$s” chce się połączyć – dotknij, aby odpowiedzieć</string>
+    <string name="n_screen">Dotknij, żeby pokazać ekran komputera „%1$s”</string>
+    <string name="again">Naciśnij wstecz jeszcze raz, żeby zakończyć</string>
     <string name="n_stop">Wyłącz</string>
     <string name="sd">Karta SD</string>
 </resources>

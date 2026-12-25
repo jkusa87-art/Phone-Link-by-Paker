@@ -88,6 +88,7 @@ class MainActivity : Activity() {
     override fun onBackPressed() { web.evaluateJavascript("window.PakerPhone&&PakerPhone.back()") { if (it != "true" && !isFinishing) finish() } }
 
     private fun push() {
+        if (visible && !isDestroyed && ScreenSink.now.get() != null && !ScreenActivity.alive) startActivity(Intent(this, ScreenActivity::class.java))
         if (!ready || isDestroyed) return
         web.evaluateJavascript("window.PakerPhone&&PakerPhone.state(${Hub.state(this)})", null)
         val p = Hub.pairing
@@ -135,7 +136,7 @@ class MainActivity : Activity() {
                 "stop" -> stopService(Intent(c, LinkService::class.java))
                 "feature" -> { val (f, v) = arg.split(':'); if (f in Hub.FEATURES) Hub.setOn(c, f, v == "1") }
                 "ask" -> if (arg in Hub.FEATURES || arg == "scan") ask(arg)
-                "tab" -> { slides = arg == "pilot"; val on = arg in setOf("pad", "keys", "pilot", "scan"); if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+                "tab" -> { slides = arg == "pilot"; requestedOrientation = if (arg == "game") android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; val on = arg in setOf("pad", "keys", "pilot", "scan", "game"); if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
                 "readOnly" -> { Hub.prefs(c).edit().putBoolean("readOnly", arg == "1").apply(); push() }
                 "removePc" -> { val s = Hub.service; if (s != null) s.remove(arg) else Hub.editPcs(c) { it.remove(arg) } }
                 "pair" -> { val a = Hub.answer; Hub.pairing = null; Hub.answer = null; shownCode = null; if (a != null) Thread { a(arg == "1") }.start() }

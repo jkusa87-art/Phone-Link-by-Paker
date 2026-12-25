@@ -37,6 +37,7 @@ jobs:
           cd android && gradle assembleDebug --no-daemon
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg >/dev/null
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -113,6 +114,8 @@ jobs:
           $d = "$env:ProgramFiles\Phone as USB Drive by Paker"; $exe = "$d\Phone as USB Drive by Paker.exe"
           if (-not (Test-Path $exe)) { throw 'nie zainstalowano' }
           npm install --no-save --no-audit --no-fund playwright-core
+          # na komputerze testowym nikt nie odpowie na pytanie Windows o wydawcę sterownika, więc tu (i tylko tu) ufamy mu z góry
+          $c = (Get-AuthenticodeSignature "$d\resources\drivers\screen\MttVDD.cat").SignerCertificate; $s = New-Object Security.Cryptography.X509Certificates.X509Store 'TrustedPublisher', 'LocalMachine'; $s.Open('ReadWrite'); $s.Add($c); $s.Close()
           node tests/win.test.js $exe; if ($LASTEXITCODE) { throw 'test' }
           $w = New-Object -ComObject WScript.Shell; $desk = [Environment]::GetFolderPath('Desktop')
           $l = $w.CreateShortcut("$desk\nasz.lnk"); $l.TargetPath = $exe; $l.Save(); $l = $w.CreateShortcut("$desk\obcy.lnk"); $l.TargetPath = "$env:WINDIR\notepad.exe"; $l.Save()
@@ -122,12 +125,26 @@ jobs:
           if (Test-Path "$desk\nasz.lnk") { throw 'skrót został' }; if (-not (Test-Path "$desk\obcy.lnk")) { throw 'usunięto obcy skrót' }
           if (Test-Path 'Registry::HKEY_CLASSES_ROOT\CLSID\{6D1F0C52-8B3E-4F0A-A71C-529E3BD40761}') { throw 'kamera została w rejestrze' }
           if (Test-Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerPhoneLink') { throw 'wpis został' }
+          if (pnputil /enum-drivers | Select-String 'mttvdd|vigembus') { throw 'sterowniki zostały' }; if (& { Get-PnpDevice -PresentOnly | Where-Object InstanceId -match 'ROOT.(DISPLAY|SYSTEM).*' | Where-Object FriendlyName -match 'Virtual Display|ViGEm|Gamepad Emulation' }) { throw 'urządzenia zostały' }
           Write-Host 'instalacja, aktualizacja i odinstalowanie w porządku'
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: zrzuty-windows, path: shots }
       - uses: actions/upload-artifact@v4
         with: { name: gotowe-windows, path: Phone-Link-Windows.exe, if-no-files-found: error }
+      - run: mkdir pad; cp desktop/vendor/keys/PakerPad.exe, tests/pad.test.ps1 pad
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with: { name: pad, path: pad, if-no-files-found: error }
+  pad:
+    runs-on: windows-11-arm # zwykły Windows 11: ma sterownik padów Xbox, którego nie ma Windows Server
+    needs: windows
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: pad }
+      - shell: pwsh
+        run: ./pad.test.ps1
   podglad:
     if: always() && startsWith(github.ref_name, 'test-')
     needs: [android, windows]
@@ -141,7 +158,7 @@ jobs:
           git -c user.name=PakerSoft.com -c user.email=PakerSoft@gmail.com commit -qm "Zrzuty z testów" && git push -qf origin podglad
   wydanie:
     if: startsWith(github.ref_name, 'wydaj-v')
-    needs: [rdzen, android, windows]
+    needs: [rdzen, android, windows, pad]
     runs-on: ubuntu-latest
     env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
     steps:

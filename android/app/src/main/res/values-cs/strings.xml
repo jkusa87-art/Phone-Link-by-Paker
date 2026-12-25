@@ -6,6 +6,8 @@
     <string name="n_on">Připraveno pro počítač</string>
     <string name="n_use">Používá: %1$s</string>
     <string name="n_pair">„%1$s“ se chce připojit – klepnutím odpovězte</string>
+    <string name="n_screen">Klepnutím zobrazíte obrazovku počítače „%1$s“</string>
+    <string name="again">Pro ukončení stiskněte znovu Zpět</string>
     <string name="n_stop">Vypnout</string>
     <string name="sd">Karta SD</string>
 </resources>

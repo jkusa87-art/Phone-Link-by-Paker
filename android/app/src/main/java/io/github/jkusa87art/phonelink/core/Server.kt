@@ -26,6 +26,9 @@ interface Mic : Closeable { fun read(b: ByteArray): Int }
 /** Dźwięk komputera: PCM 16 bit, stereo, 48 kHz. */
 interface Speaker : Closeable { fun play(b: ByteArray, n: Int) }
 
+/** Obraz z ekranu komputera: kolejne klatki H.264 (Annex B) albo VP8. false = użytkownik zamknął obraz na telefonie. */
+interface Screen : Closeable { fun frame(b: ByteArray, key: Boolean): Boolean }
+
 /** To, co rdzeń dostaje od telefonu (w testach: od atrapy). */
 interface Phone {
     val id: String
@@ -39,6 +42,8 @@ interface Phone {
     fun cameraSet(q: Map<String, String>)
     fun mic(): Mic
     fun speaker(): Speaker
+    /** q: w, h – rozmiar obrazu, c – kodek (avc albo vp8), touch – czy dotyk ma sterować myszą. */
+    fun screen(pc: String, q: Map<String, String>): Screen
     /** Pokazuje kod na ekranie telefonu; answer(true) po „Zgadzam się”. */
     fun askPair(pc: String, code: String, answer: (Boolean) -> Unit)
     fun endPair()
@@ -100,7 +105,7 @@ class Server(private val phone: Phone, private val identity: Identity, private v
                 val q = try { Request.read(i) } catch (e: HttpError) { Response(o, false).apply { close = true }.send(e.code); return }
                 val r = Response(o, q.method == "HEAD")
                 try { route(c, q, r) }
-                catch (e: HttpError) { if (r.sent) return; if (!q.body.finished) r.close = !q.body.drain(); r.send(e.code) }
+                catch (e: HttpError) { if (r.sent) return; if (!q.body.finished) r.close = q.rawPath == "/screen" || q.rawPath == "/spk" || !q.body.drain(); r.send(e.code) } // strumień bez końca: nie czekamy na resztę
                 catch (_: RuntimeException) { if (!r.sent) { r.close = true; r.send(500) }; return } // np. aparat zajęty przez inną aplikację
                 if (!r.sent || r.close || q.h("connection").equals("close", true) || !q.body.drain()) return
             }
@@ -145,6 +150,7 @@ class Server(private val phone: Phone, private val identity: Identity, private v
                 phone.speaker().use { s -> val b = ByteArray(7680); while (true) { val n = q.body.read(b); if (n < 0) break; if (!phone.on("spk")) throw IOException("off"); s.play(b, n) } }
                 r.send(200, "{}")
             } }
+            q.rawPath == "/screen" && q.method == "POST" -> { need("screen"); use("screen", pc) { screen(pc, q, r) } }
             q.rawPath == "/events" -> events(pc, q, r)
             q.rawPath == "/clip" && q.method == "POST" -> {
                 need("clip"); val o = java.io.ByteArrayOutputStream(); val b = ByteArray(8192)
@@ -154,6 +160,23 @@ class Server(private val phone: Phone, private val identity: Identity, private v
             q.rawPath.startsWith("/page/") -> { val b = phone.page(q.rawPath.substring(6)) ?: throw HttpError(404); r.start(200, "image/jpeg", b.size.toLong()); r.stream().write(b); r.stream().flush() }
             else -> throw HttpError(404)
         }
+    }
+
+    /** Klatka: 4 bajty długości (reszta klatki), 1 bajt znaczników (bit 0: klatka kluczowa), dane. Każdą odebraną potwierdzamy, żeby komputer nie wysyłał na zapas. */
+    private fun screen(pc: String, q: Request, r: Response) {
+        phone.screen(pc, q.query).use { s ->
+            val h = ByteArray(5); var n = 0
+            fun full(b: ByteArray, len: Int): Boolean { var o = 0; while (o < len) { val k = q.body.read(b, o, len - o); if (k < 0) { if (o == 0) return false; throw IOException("cut") }; o += k }; return true }
+            while (full(h, 5)) {
+                val len = ((h[0].toInt() and 255) shl 24 or ((h[1].toInt() and 255) shl 16) or ((h[2].toInt() and 255) shl 8) or (h[3].toInt() and 255)) - 1
+                if (len < 1 || len > SCREEN) throw HttpError(400)
+                val b = ByteArray(len); if (!full(b, len)) throw IOException("cut")
+                if (!phone.on("screen")) { r.close = true; r.send(423); return }
+                if (!s.frame(b, h[4].toInt() and 1 == 1)) { r.close = true; r.send(410); return }
+                emit("{\"t\":\"ack\",\"n\":${++n}}")
+            }
+        }
+        r.send(200, "{}")
     }
 
     /* ---- zdarzenia z telefonu do komputera: jedna linia JSON na zdarzenie. Dostaje je tylko komputer, który połączył się ostatni. ---- */
@@ -221,6 +244,7 @@ class Server(private val phone: Phone, private val identity: Identity, private v
         const val PORT = 47800
         const val UDP = 47801
         const val CLIP = 512 * 1024
+        const val SCREEN = 16 shl 20
         const val HELLO = "PAKER-PHONE-LINK?1"
         private fun rnd(n: Int) = ByteArray(n).also { SecureRandom().nextBytes(it) }
         fun hash(token: String) = hex(Identity.sha256(token.toByteArray()))

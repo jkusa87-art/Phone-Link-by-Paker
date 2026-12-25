@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('paker', {
   onCode: (cb) => ipcRenderer.on('code', (e, s) => cb(s)),
   onCam: (cb) => ipcRenderer.on('cam', (e, b, turn) => cb(b, turn)),
   onMic: (cb) => ipcRenderer.on('mic', (e, b) => cb(b)),
+  castSend: (m) => ipcRenderer.send('cast', m),
+  onCast: (cb) => ipcRenderer.on('cast', (e, m) => cb(m)),
   speaker: (b) => ipcRenderer.send('speaker', b),
 });
 contextBridge.exposeInMainWorld('pakerFolder', (a) => ipcRenderer.invoke('paker-folder', a));

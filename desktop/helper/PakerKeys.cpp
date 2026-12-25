@@ -1,5 +1,5 @@
 // Mysz i klawiatura z telefonu. Czyta ze standardowego wejścia linie:
-//   m dx dy | b przycisk(0 lewy, 1 prawy, 2 środkowy) wciśnięty | w pion poziom | k kod_VK wciśnięty | u znak_UTF16 | l (zablokuj) | r (puść wszystko)
+//   m dx dy | a x y (piksele pulpitu) | b przycisk(0 lewy, 1 prawy, 2 środkowy) wciśnięty | w pion poziom | k kod_VK wciśnięty | u znak_UTF16 | l (zablokuj) | r (puść wszystko)
 #include <windows.h>
 #include <cstdio>
 #include <set>
@@ -17,11 +17,13 @@ static void button(int b, bool down) {
 }
 static void release() { while (!keys.empty()) key((WORD)*keys.begin(), false); static const DWORD U[] = { MOUSEEVENTF_LEFTUP, MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_MIDDLEUP }; for (int b : btns) mouse(U[b], 0, 0, 0); btns.clear(); }
 int main() {
+    auto dpi = (BOOL(WINAPI*)(HANDLE))GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetProcessDpiAwarenessContext"); if (!dpi || !dpi((HANDLE)-4)) SetProcessDPIAware(); // piksele zgodne z obrazem
     char l[128];
     while (fgets(l, sizeof l, stdin)) {
         int a = 0, b = 0; sscanf_s(l + 1, "%d %d", &a, &b);
         switch (l[0]) {
         case 'm': mouse(MOUSEEVENTF_MOVE, a, b, 0); break;
+        case 'a': { int W = GetSystemMetrics(SM_CXVIRTUALSCREEN), H = GetSystemMetrics(SM_CYVIRTUALSCREEN); if (W > 1 && H > 1) mouse(MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK, (LONG)(((a - GetSystemMetrics(SM_XVIRTUALSCREEN)) * 65536LL + 32768) / W), (LONG)(((b - GetSystemMetrics(SM_YVIRTUALSCREEN)) * 65536LL + 32768) / H), 0); break; }
         case 'b': button(a, b != 0); break;
         case 'w': if (a) mouse(MOUSEEVENTF_WHEEL, 0, 0, (DWORD)a); if (b) mouse(MOUSEEVENTF_HWHEEL, 0, 0, (DWORD)b); break;
         case 'k': if (a > 0 && a < 255) key((WORD)a, b != 0); break;

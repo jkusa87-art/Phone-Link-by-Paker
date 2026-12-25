@@ -1,4 +1,4 @@
-# Buduje wirtualną kamerę (softcam, licencja MIT) w wersji 64- i 32-bitowej pod nazwą programu Paker oraz PakerCam.exe
+﻿# Buduje wirtualną kamerę (softcam, licencja MIT) w wersji 64- i 32-bitowej pod nazwą programu Paker oraz PakerCam.exe
 $ErrorActionPreference = 'Stop'
 $rev = '35349254167528884873e41c0b7e6b1939c74d26'
 $root = Resolve-Path "$PSScriptRoot\..\.."; $src = "$env:RUNNER_TEMP\softcam"; $out = "$root\desktop\vendor\cam"
@@ -21,8 +21,9 @@ foreach ($p in @(@('x64', 'x64'), @('Win32', 'x86'))) {
   Copy-Item $dll.FullName "$out\$($p[1])\softcam.dll"
 }
 Copy-Item "$src\LICENSE" "$out\softcam-LICENSE.txt"
+git clone -q https://github.com/nefarius/ViGEmClient "$env:RUNNER_TEMP\vigemclient"; git -C "$env:RUNNER_TEMP\vigemclient" checkout -q b66d02d57e32cc8595369c53418b843e958649b4; if ($LASTEXITCODE) { throw 'ViGEmClient' }
 $bat = "$env:RUNNER_TEMP\cam.cmd"
-@("@call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul", "@cl /nologo /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /utf-8 `"$root\desktop\helper\PakerCam.cpp`" /Fo`"$env:RUNNER_TEMP\PakerCam.obj`" /Fe:`"$out\x64\PakerCam.exe`" || exit /b 1", "@cl /nologo /O2 /EHsc /MT /utf-8 `"$root\desktop\helper\PakerKeys.cpp`" /Fo`"$env:RUNNER_TEMP\PakerKeys.obj`" /Fe:`"$root\desktop\vendor\keys\PakerKeys.exe`"") | Set-Content $bat -Encoding ascii
+@("@call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul", "@cl /nologo /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /utf-8 `"$root\desktop\helper\PakerCam.cpp`" /Fo`"$env:RUNNER_TEMP\PakerCam.obj`" /Fe:`"$out\x64\PakerCam.exe`" || exit /b 1", "@cl /nologo /O2 /EHsc /MT /utf-8 `"$root\desktop\helper\PakerKeys.cpp`" /Fo`"$env:RUNNER_TEMP\PakerKeys.obj`" /Fe:`"$root\desktop\vendor\keys\PakerKeys.exe`" || exit /b 1", "@cl /nologo /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /utf-8 `"$root\desktop\helper\PakerScreen.cpp`" /Fo`"$env:RUNNER_TEMP\PakerScreen.obj`" /Fe:`"$root\desktop\vendor\keys\PakerScreen.exe`" || exit /b 1", "@cl /nologo /w /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /I`"$env:RUNNER_TEMP\vigemclient\include`" `"$root\desktop\helper\PakerPad.cpp`" `"$env:RUNNER_TEMP\vigemclient\src\ViGEmClient.cpp`" /Fo`"$env:RUNNER_TEMP\\`" /Fe:`"$root\desktop\vendor\keys\PakerPad.exe`"") | Set-Content $bat -Encoding ascii
 cmd /c $bat
 if ($LASTEXITCODE) { throw 'cl' }
 Get-ChildItem $out -Recurse | Select-Object FullName, Length

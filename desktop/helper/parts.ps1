@@ -1,4 +1,4 @@
-# Gotowe składniki: rclone (MIT) i WinFsp (GPLv3 z wyjątkiem FLOSS) z ich oficjalnych wydań, adb (Apache 2.0) z Android SDK. Sumy SHA-256 są przypięte.
+﻿# Gotowe składniki: rclone (MIT) i WinFsp (GPLv3 z wyjątkiem FLOSS) z ich oficjalnych wydań, adb (Apache 2.0) z Android SDK. Sumy SHA-256 są przypięte.
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $v = Join-Path (Resolve-Path "$PSScriptRoot\..") 'vendor'; New-Item -ItemType Directory -Force "$v\rclone", "$v\adb" | Out-Null
 $t = "$env:RUNNER_TEMP\parts"; New-Item -ItemType Directory -Force $t | Out-Null
@@ -15,3 +15,16 @@ $s = Get-AuthenticodeSignature "$t\winfsp.msi"; if ($s.Status -ne 'Valid') { thr
 Expand-Archive "$t\rclone.zip" $t -Force; Copy-Item "$t\rclone-v$rc-windows-amd64\rclone.exe" "$v\rclone\paker-rclone.exe"; Copy-Item "$t\winfsp.msi" "$v\winfsp.msi"
 $a = "$env:ANDROID_HOME\platform-tools"; Copy-Item "$a\adb.exe" "$v\adb\paker-adb.exe"; Copy-Item "$a\AdbWinApi.dll", "$a\AdbWinUsbApi.dll", "$a\NOTICE.txt" "$v\adb"; Get-Content "$a\source.properties"
 $s = Get-AuthenticodeSignature "$v\adb\paker-adb.exe"; Write-Host "adb: $($s.Status) $($s.SignerCertificate.Subject)"
+
+# drugi monitor: podpisany sterownik Virtual Display Driver (MIT), same pliki sterownika
+Get-Part 'https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/download/26.12.3/VirtualDisplayDriver-x64.Driver.Only.zip' 'vdd.zip' '9238068c6288e05445381e7bfb111d71e1a554d44f5f9293d5156d181c83c066'
+$d = "$v\drivers"; New-Item -ItemType Directory -Force "$d\screen", "$d\pad" | Out-Null
+Expand-Archive "$t\vdd.zip" "$t\vdd" -Force; Copy-Item "$t\vdd\MttVDD.*" "$d\screen"; Copy-Item "$PSScriptRoot\vdd_settings.xml" "$d\screen"
+# pad: ViGEmBus (BSD-3) podpisany przez Microsoft. Instalator nie daje się rozpakować, więc instalujemy go tu i wyjmujemy sam sterownik
+Get-Part 'https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe' 'vigem.exe' '89220a7865076b342892f98865f3499fb7c4cfd673159e89d352c360fd014c6a'
+Start-Process "$t\vigem.exe" -ArgumentList '/qn' -Wait
+$n = (Get-WindowsDriver -Online | Where-Object OriginalFileName -match 'vigembus\.inf').Driver; if (-not $n) { throw 'ViGEmBus' }; pnputil /export-driver $n "$d\pad" | Out-Host
+Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object { $_.DisplayName -match 'ViGEm' -and $_.PSChildName -match '^{' } | ForEach-Object { Start-Process msiexec -ArgumentList "/x $($_.PSChildName) /qn /norestart" -Wait }
+foreach ($f in "$d\screen\MttVDD.cat", "$d\screen\MttVDD.dll", "$d\pad\ViGEmBus.cat", "$d\pad\ViGEmBus.sys") { $s = Get-AuthenticodeSignature $f; Write-Host "$f $($s.Status) $($s.SignerCertificate.Subject)"; if ($s.Status -ne 'Valid') { throw "podpis: $f" } }
+if ((Get-AuthenticodeSignature "$d\pad\ViGEmBus.sys").SignerCertificate.Subject -notmatch 'Microsoft Windows Hardware Compatibility') { throw 'ViGEmBus: wydawca' }
+Copy-Item "$PSScriptRoot\licencje\*" $d

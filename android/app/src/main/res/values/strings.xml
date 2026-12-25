@@ -6,6 +6,8 @@
     <string name="n_on">Ready for your computer</string>
     <string name="n_use">In use by %1$s</string>
     <string name="n_pair">“%1$s” wants to connect – tap to answer</string>
+    <string name="n_screen">Tap to show the screen of “%1$s”</string>
+    <string name="again">Press back again to stop</string>
     <string name="n_stop">Turn off</string>
     <string name="sd">SD card</string>
 </resources>

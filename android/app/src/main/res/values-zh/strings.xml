@@ -6,6 +6,8 @@
     <string name="n_on">已准备好连接电脑</string>
     <string name="n_use">正在使用：%1$s</string>
     <string name="n_pair">“%1$s”请求连接，点按以回应</string>
+    <string name="n_screen">点按以显示“%1$s”的屏幕</string>
+    <string name="again">再按一次返回即可结束</string>
     <string name="n_stop">关闭</string>
     <string name="sd">SD 卡</string>
 </resources>
