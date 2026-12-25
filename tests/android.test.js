@@ -6,7 +6,7 @@ const until = async (w, f, ms = 30000) => { const e = Date.now() + ms; let v; wh
 const pic = (n) => { fs.mkdirSync('shots', { recursive: true }); fs.writeFileSync(`shots/android-${n}.png`, adb('exec-out', 'screencap', '-p')); };
 let n = 0; const ok = (s) => { n++; console.log('ok  ' + s); };
 (async () => {
-  adb('install', '-r', process.argv[2]); for (const p of ['CAMERA', 'RECORD_AUDIO', 'POST_NOTIFICATIONS']) sh(`pm grant ${PKG} android.permission.${p}`); sh(`appops set ${PKG} MANAGE_EXTERNAL_STORAGE allow`);
+  adb('install', '-r', process.argv[2]); for (const p of ['CAMERA', 'RECORD_AUDIO', 'POST_NOTIFICATIONS']) sh(`pm grant ${PKG} android.permission.${p}`); sh('settings put secure immersive_mode_confirmations confirmed'); sh(`appops set ${PKG} MANAGE_EXTERNAL_STORAGE allow`);
   sh(`am start -W -n ${PKG}/.MainActivity`); const pid = await until('proces', () => sh(`pidof ${PKG}`).trim()); adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
   const page = await until('okno', async () => (await (await fetch('http://127.0.0.1:9333/json')).json()).find((x) => /index\.html/.test(x.url))); const ws = new WebSocket(page.webSocketDebuggerUrl.replace(/ws:\/\/[^/]*/, 'ws://127.0.0.1:9333')); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   let id = 0; const wait = new Map(); ws.onmessage = (m) => { const j = JSON.parse(m.data); if (wait.has(j.id)) { wait.get(j.id)(j.result); wait.delete(j.id); } }; const js = (e) => new Promise((r) => { wait.set(++id, (x) => r(x.exceptionDetails ? Promise.reject(new Error(JSON.stringify(x.exceptionDetails))) : x.result.value)); ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: e, returnByValue: true, userGesture: true } })); });
