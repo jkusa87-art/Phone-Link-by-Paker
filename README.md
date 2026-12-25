@@ -33,6 +33,6 @@ Kabel USB: włącz w telefonie debugowanie USB (Opcje programisty) albo tetherin
 - Wspólny interfejs: `shared/`, kopiuje go `./sync.sh`. Tłumaczenia: `i18n/*.txt` → `python3 tools/gen-i18n.py`; teksty Androida: `tools/android-strings.py`; instalator: `tools/gen-nsi.py`; ikona: `art/icon.py`.
 - Android: `cd android && gradle assembleDebug`. Komputer: `desktop/helper/parts.ps1`, `desktop/helper/build-cam.ps1`, potem `cd desktop && npm install && npm run dist:win`.
 - Testy: `tests/build-fake.sh && node tests/link.test.js`; w Actions także instalacja na Windows i emulator Androida.
-- Wydanie: wersja w `desktop/package.json`, opis w `ZMIANY.md`, gałąź `wydaj-vX.Y.Z`.
+- Wydanie: wersja w `desktop/package.json`, opis w `ZMIANY.md`, najpierw gałąź `podpis-phone-link-vX.Y.Z` w Radio-by-Paker (podpis wspólnym kluczem), potem `wydaj-vX.Y.Z` tutaj, z tego samego commita.
 
 Licencja: GNU GPL v3. [Prywatność](PRIVACY.md) · [Składniki](NOTICE.md) · pakersoft@gmail.com · [pakersoft.com](https://pakersoft.com/?app=phone-link)
