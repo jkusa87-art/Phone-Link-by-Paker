@@ -15,14 +15,18 @@ jobs:
           iwr https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe -OutFile t\vigem.exe
           L (Get-FileHash t\vdd.zip, t\vigem.exe | select Hash, Path); L (Get-AuthenticodeSignature t\vigem.exe | fl Status, SignerCertificate)
           Expand-Archive t\vdd.zip t\vdd; L (gci t\vdd -r | select FullName, Length)
-          $p = Start-Process t\vigem.exe -ArgumentList "/extract:$PWD\t\vg" -Wait -PassThru; L "extract $($p.ExitCode)"; L (gci t\vg -r | select FullName, Length)
-          $msi = gci t\vg -r -Filter *.msi | select -First 1; if ($msi) { Start-Process msiexec -ArgumentList "/a `"$($msi.FullName)`" /qn TARGETDIR=`"$PWD\t\va`"" -Wait; L (gci t\va -r | select FullName, Length) }
+          $p = Start-Process t\vigem.exe -ArgumentList "/extract `"$PWD\t\vg`"" -Wait -PassThru; L "extract $($p.ExitCode)"; L (gci t\vg -r | select FullName, Length)
+          & 7z x t\vigem.exe -ot\v7 -y | Out-Null; L (gci t\v7 -r | select FullName, Length)
+          $msi = gci t\vg, t\v7 -r -Filter *.msi | select -First 1; if ($msi) { Start-Process msiexec -ArgumentList "/a `"$($msi.FullName)`" /qn TARGETDIR=`"$PWD\t\va`"" -Wait; L (gci t\va -r | select FullName, Length) }
+          $i2 = gci t\va -r -Filter ViGEmBus.inf | select -First 1
+          if (-not $i2) { $p = Start-Process t\vigem.exe -ArgumentList '/qn' -Wait -PassThru; L "inst $($p.ExitCode)"; $n = (Get-WindowsDriver -Online | ? OriginalFileName -match 'vigem'); L $n; mkdir t\va -Force | Out-Null; L (pnputil /export-driver $n.Driver "$PWD\t\va"); L (gci t\va -r | select FullName, Length); L (Get-ScheduledTask | ? TaskPath -notmatch Microsoft | select TaskName); L (gci "$env:ProgramFiles\Nefarius*" -r | select FullName, Length)
+            $u = gp HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* | ? DisplayName -match vigem; L ($u | fl DisplayName, UninstallString); $u | ? PSChildName -match '^{' | % { Start-Process msiexec -ArgumentList "/x $($_.PSChildName) /qn /norestart" -Wait }; L (.\nic status 2>&1); L (pnputil /enum-devices /class System | sls -Context 1,5 vigem) }
           L (gci t\vdd, t\va -r -Include *.cat, *.dll, *.sys, *.exe | Get-AuthenticodeSignature | % { "$($_.Path) $($_.Status) $($_.SignerCertificate.Subject) / $($_.SignerCertificate.Issuer)" })
           gci t\va, t\vdd -r -Include *.inf | % { L $_.FullName; L (gc $_ -TotalCount 70 | sls 'DriverVer|Root|Gen1|Umdf|Kmdf|PnpLock') }
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
           git clone -q https://github.com/nefarius/ViGEmClient t\vc; git -C t\vc checkout -q b66d02d57e32cc8595369c53418b843e958649b4
           mkdir v\keys, v\drivers\screen, v\drivers\pad | Out-Null
-          @("@call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul", "cl /nologo /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /utf-8 desktop\helper\PakerScreen.cpp /Fot\ps.obj /Fev\keys\PakerScreen.exe", "cl /nologo /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /utf-8 /It\vc\include desktop\helper\PakerPad.cpp t\vc\src\ViGEmClient.cpp /Fot\ /Fev\keys\PakerPad.exe", "for /r t\vdd %%f in (*.dll) do dumpbin /dependents `"%%f`"") | Set-Content t\b.cmd -Encoding ascii
+          @("@call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul", "cl /nologo /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /utf-8 desktop\helper\PakerScreen.cpp /Fot\ps.obj /Fev\keys\PakerScreen.exe", "cl /nologo /w /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /It\vc\include desktop\helper\PakerPad.cpp t\vc\src\ViGEmClient.cpp /Fot\ /Fev\keys\PakerPad.exe", "for /r t\vdd %%f in (*.dll) do dumpbin /dependents `"%%f`"") | Set-Content t\b.cmd -Encoding ascii
           L (cmd /c t\b.cmd 2>&1)
           $inf = gci t\vdd -r -Filter MttVDD.inf | select -First 1; Copy-Item "$($inf.DirectoryName)\*" v\drivers\screen -Recurse; Copy-Item desktop\helper\vdd_settings.xml v\drivers\screen -Force
           $i2 = gci t\va -r -Filter ViGEmBus.inf | ? { $_.FullName -match 'x64|amd64' } | select -First 1; if (-not $i2) { $i2 = gci t\va -r -Filter ViGEmBus.inf | select -First 1 }; if ($i2) { Copy-Item "$($i2.DirectoryName)\*" v\drivers\pad }
