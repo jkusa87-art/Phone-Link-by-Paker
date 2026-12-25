@@ -1,0 +1,332 @@
+
+Hash                                                             Path
+----                                                             ----
+9238068C6288E05445381E7BFB111D71E1A554D44F5F9293D5156D181C83C066 D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\vdd.zip
+89220A7865076B342892F98865F3499FB7C4CFD673159E89D352C360FD014C6A D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\vigem.exe
+
+
+
+Status            : Valid
+SignerCertificate : [Subject]
+                      CN=Nefarius Software Solutions e.U., O=Nefarius Software Solutions e.U., L=Wels, C=AT, SERIALNUMBER=505039f, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.1=Wels, 
+                    OID.1.3.6.1.4.1.311.60.2.1.2=Oberösterreich, OID.1.3.6.1.4.1.311.60.2.1.3=AT
+                    
+                    [Issuer]
+                      CN=DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1, O="DigiCert, Inc.", C=US
+                    
+                    [Serial Number]
+                      0E2C477DF0B67384EF24193905F83BFD
+                    
+                    [Not Before]
+                      3/13/2023 12:00:00 AM
+                    
+                    [Not After]
+                      2/16/2025 11:59:59 PM
+                    
+                    [Thumbprint]
+                      1F431092EC96A80B41AB5317F53AC02EA6F9B89B
+                    
+
+
+
+FullName                                                            Length
+--------                                                            ------
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\vdd\MttVDD.cat        13289
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\vdd\MttVDD.dll       388440
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\vdd\MttVDD.inf         4132
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\vdd\vdd_settings.xml   7772
+
+
+extract 0
+
+
+
+FullName                                                                      Length
+--------                                                                      ------
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc                       
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.data                       15360
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rdata                      706046
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.reloc                      168936
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc_1                     349
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.text                       2600390
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\[0]                         2496488
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\CERTIFICATE                 10696
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033                  
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057                  
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\BITMAP           
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\DIALOG           
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\GROUP_ICON       
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\HTML             
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\ICON             
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\string.txt       5502
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\BITMAP\10106.bmp 18614
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\BITMAP\10107.bmp 2680
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\BITMAP\10124.bmp 352
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\BITMAP\10125.bmp 2102
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\BITMAP\249.bmp   332
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\BITMAP\255.bmp   2102
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\DIALOG\10123     76
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\GROUP_ICON\10134 76
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\HTML\10108       14389
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\HTML\10109       4886
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\HTML\10110       35959
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\HTML\10111       27341
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\HTML\10112       1698
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\HTML\10113       4170
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\HTML\10114       5553
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\HTML\10115       8284
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\HTML\10116       13965
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\ICON\1.ico       16958
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\ICON\2.ico       9662
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\ICON\3.ico       4286
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\ICON\4.ico       2462
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\1033\ICON\5.ico       1150
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\DIALOG           
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\GROUP_ICON       
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON             
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\MANIFEST         
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\string.txt       7008
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\version.txt      1664
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\DIALOG\2000      310
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\DIALOG\201       172
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\DIALOG\216       204
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\DIALOG\225       436
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\GROUP_ICON\128   188
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\1.ico       766
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\10.ico      4286
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\11.ico      2462
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\12.ico      1742
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\13.ico      1150
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\2.ico       318
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\3.ico       3774
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\4.ico       2238
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\5.ico       1406
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\6           32590
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\7.ico       16958
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\8.ico       9662
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\ICON\9.ico       6782
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\v7\.rsrc\2057\MANIFEST\1       2067
+
+
+inst 0
+
+
+Driver           : oem12.inf
+OriginalFileName : C:\Windows\System32\DriverStore\FileRepository\vigembus.inf_amd64_bde72e7428095b1a\vigembus.inf
+Inbox            : False
+ClassName        : System
+BootCritical     : True
+ProviderName     : Nefarius Software Solutions e.U.
+Date             : 8/30/2022 12:00:00 AM
+Version          : 1.21.442.0
+
+
+Microsoft PnP Utility
+
+Exporting driver package:   oem12.inf (vigembus.inf)
+Driver package exported successfully.
+
+Total driver packages:      1
+Exported driver packages:   1
+
+
+FullName                                                       Length
+--------                                                       ------
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\va\ViGEmBus.cat  11882
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\va\vigembus.inf   3765
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\va\ViGEmBus.sys 249400
+
+
+
+TaskName
+--------
+HostedComputeAgent
+MicrosoftEdgeUpdateBrowserReplacementTask
+MicrosoftEdgeUpdateTaskMachineCore{386EB828-4B9D-4E98-A4F6-79C7C2A84FCA}
+MicrosoftEdgeUpdateTaskMachineUA{54B524B1-C376-4135-BEF5-4D347987C0A0}
+primer
+GoogleUpdaterTaskSystem159.0.8140.0{42715102-4209-4064-950A-013C35159F18}
+Firefox Default Browser Agent 308046B0AF4A39CB
+
+
+
+FullName                                                                   Length
+--------                                                                   ------
+C:\Program Files\Nefarius Software Solutions\ViGEm Bus Driver              
+C:\Program Files\Nefarius Software Solutions\ViGEm Bus Driver\LICENSE      1545
+C:\Program Files\Nefarius Software Solutions\ViGEm Bus Driver\nefconw.exe  756136
+C:\Program Files\Nefarius Software Solutions\ViGEm Bus Driver\vigembus.cat 11882
+C:\Program Files\Nefarius Software Solutions\ViGEm Bus Driver\ViGEmBus.inf 3765
+C:\Program Files\Nefarius Software Solutions\ViGEm Bus Driver\ViGEmBus.pdb 2371584
+C:\Program Files\Nefarius Software Solutions\ViGEm Bus Driver\ViGEmBus.sys 249400
+
+
+
+DisplayName     : ViGEm Bus Driver
+UninstallString : MsiExec.exe /X{966606F3-2745-49E9-BF15-5C3EAA4E9077}
+
+
+
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\vdd\MttVDD.cat Valid CN=SignPath Foundation, O=SignPath Foundation, L=Lewes, S=Delaware, C=US / CN=GlobalSign GCC R45 CodeSigning CA 2020, O=GlobalSign nv-sa, C=BE
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\vdd\MttVDD.dll Valid CN=SignPath Foundation, O=SignPath Foundation, L=Lewes, S=Delaware, C=US / CN=GlobalSign GCC R45 CodeSigning CA 2020, O=GlobalSign nv-sa, C=BE
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\va\ViGEmBus.cat Valid CN=Microsoft Windows Hardware Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US / CN=Microsoft Windows Third Party Component CA 2014, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\va\ViGEmBus.sys Valid CN=Microsoft Windows Hardware Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US / CN=Microsoft Windows Third Party Component CA 2014, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\va\vigembus.inf
+
+
+DriverVer = 08/30/2022,1.21.442.0
+PnpLockdown=1
+%ViGEmBus.DeviceDesc%=ViGEmBus_Device, Nefarius\ViGEmBus\Gen1
+%ViGEmBus.DeviceDesc%=ViGEmBus_Device, Nefarius\ViGEmBus\Gen1
+%ViGEmBus.DeviceDesc%=ViGEmBus_Device, Nefarius\ViGEmBus\Gen1
+
+
+D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\vdd\MttVDD.inf
+
+
+PnpLockdown=1
+DriverVer = 12/03/2026,26.12.3.103
+%DeviceName%=MyDevice_Install, Root\MttVDD ; TODO: edit hw-id
+; =================== UMDF Device ==================================
+UmdfService=MttVDD,MttVDD_Install
+UmdfServiceOrder=MttVDD
+UmdfKernelModeClientPolicy = AllowKernelModeClients
+UmdfLibraryVersion=2.25.0 
+ServiceBinary=%12%\UMDF\MttVDD.dll
+UmdfExtensions = IddCx0102
+UMDriverCopy=12,UMDF ; copy to drivers\umdf
+
+
+PakerScreen.cpp
+PakerPad.cpp
+ViGEmClient.cpp
+Generating Code...
+Microsoft (R) COFF/PE Dumper Version 14.52.37032.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file D:\a\Phone-Link-by-Paker\Phone-Link-by-Paker\t\vdd\MttVDD.dll
+
+File Type: DLL
+
+  Image has the following dependencies:
+
+    ntdll.dll
+    KERNEL32.dll
+    ADVAPI32.dll
+    ole32.dll
+    dxgi.dll
+    d3d11.dll
+    d3d12.dll
+    SETUPAPI.dll
+    XmlLite.dll
+    SHLWAPI.dll
+    AVRT.dll
+    api-ms-win-crt-string-l1-1-0.dll
+    api-ms-win-crt-runtime-l1-1-0.dll
+    api-ms-win-crt-heap-l1-1-0.dll
+    api-ms-win-crt-convert-l1-1-0.dll
+    api-ms-win-crt-math-l1-1-0.dll
+    api-ms-win-crt-stdio-l1-1-0.dll
+    api-ms-win-crt-filesystem-l1-1-0.dll
+    api-ms-win-crt-time-l1-1-0.dll
+    api-ms-win-crt-locale-l1-1-0.dll
+
+  Summary
+
+        2000 .data
+        3000 .pdata
+       18000 .rdata
+        1000 .reloc
+       41000 .text
+
+screen 0 pad 0
+
+
+screen 0
+
+
+pad 0
+
+screen 1 pad 1
+
+Microsoft PnP Utility
+
+Instance ID:                ROOT\DISPLAY\0000
+Device Description:         Virtual Display Driver
+Class Name:                 Display
+Class GUID:                 {4d36e968-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          MikeTheTech
+Status:                     Started
+Driver Name:                oem12.inf
+
+Instance ID:                VMBUS\{da0a7802-e377-4aac-8e77-0558eb1073f8}\{5620e0c7-8062-4dce-aeb7-520c7ef76171}
+Device Description:         Microsoft Hyper-V Video
+Class Name:                 Display
+Class GUID:                 {4d36e968-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Microsoft
+Status:                     Started
+Driver Name:                wvmbusvideo.inf
+
+
+Microsoft PnP Utility
+
+Instance ID:                DISPLAY\MTT1337\1&28a6823a&0&UID256
+Device Description:         Generic Monitor (VDD by MTT)
+Class Name:                 Monitor
+Class GUID:                 {4d36e96e-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          (Standard monitor types)
+Status:                     Started
+Driver Name:                monitor.inf
+
+Instance ID:                DISPLAY\MSH062E\5&1a097cd8&0&UID5527112
+Device Description:         Generic Monitor (HyperVMonitor)
+Class Name:                 Monitor
+Class GUID:                 {4d36e96e-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          (Standard monitor types)
+Status:                     Started
+Driver Name:                monitor.inf
+
+
+
+DeviceName   Bounds                          Primary
+----------   ------                          -------
+\\.\DISPLAY1 {X=0,Y=0,Width=1024,Height=768}    True
+
+
+
+DeviceName   Bounds                             Primary
+----------   ------                             -------
+\\.\DISPLAY1 {X=0,Y=0,Width=1024,Height=768}       True
+\\.\DISPLAY2 {X=1024,Y=0,Width=1600,Height=720}   False
+
+
+
+ON 1024 0 1600 720
+place off 1600x720@60 x=1024 -> 0
+ kod 0
+
+
+DeviceName   Bounds                          Primary
+----------   ------                          -------
+\\.\DISPLAY1 {X=0,Y=0,Width=1024,Height=768}    True
+
+
+
+
+
+InstanceId   : USB\VID_045E&PID_028E\01
+Status       : Unknown
+Problem      : CM_PROB_PHANTOM
+FriendlyName : Virtual Xbox 360 Controller
+
+
+xinput 1167 0 0 0 0
+
+pad kod 6
+
+
+screen 0 pad 0
+
+
