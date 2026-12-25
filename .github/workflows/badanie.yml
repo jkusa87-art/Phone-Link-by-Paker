@@ -37,7 +37,7 @@ jobs:
           $s = New-Object Diagnostics.ProcessStartInfo (Resolve-Path $x), 'run 1600 720'; $s.RedirectStandardInput = $true; $s.RedirectStandardOutput = $true; $s.RedirectStandardError = $true; $s.UseShellExecute = $false; $p = [Diagnostics.Process]::Start($s); Start-Sleep 9
           L (powershell -NoProfile -c 'Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.Screen]::AllScreens | select DeviceName, Bounds, Primary'); $p.StandardInput.Close(); $p.WaitForExit(9000); L ($p.StandardOutput.ReadToEnd() + $p.StandardError.ReadToEnd() + " kod $($p.ExitCode)")
           L (powershell -NoProfile -c 'Add-Type -AssemblyName System.Windows.Forms; [Windows.Forms.Screen]::AllScreens | select DeviceName, Bounds, Primary')
-          $s = New-Object Diagnostics.ProcessStartInfo (Resolve-Path .\v\keys\PakerPad.exe); $s.RedirectStandardInput = $true; $s.RedirectStandardOutput = $true; $s.UseShellExecute = $false; $p = [Diagnostics.Process]::Start($s); Start-Sleep 4; $p.StandardInput.WriteLine('g 4096 200 0 -32768 32767 0 0'); $p.StandardInput.Flush(); Start-Sleep 1
+          $s = New-Object Diagnostics.ProcessStartInfo (Resolve-Path .\v\keys\PakerPad.exe); $s.RedirectStandardInput = $true; $s.RedirectStandardOutput = $true; $s.UseShellExecute = $false; $p = [Diagnostics.Process]::Start($s); Start-Sleep 3; L (gci C:\Windows\INF\xusb*); L (Get-PnpDevice | ? InstanceId -match 'VID_045E|VIGEM' | fl InstanceId, Status, Problem, FriendlyName); Start-Sleep 1; $p.StandardInput.WriteLine('g 4096 200 0 -32768 32767 0 0'); $p.StandardInput.Flush(); Start-Sleep 1
           Add-Type 'using System; using System.Runtime.InteropServices; public class X { [StructLayout(LayoutKind.Sequential)] public struct S { public uint n; public ushort b; public byte lt, rt; public short lx, ly, rx, ry; } [DllImport("xinput1_4.dll")] public static extern uint XInputGetState(uint i, out S s); }'
           $q = New-Object X+S; $r = [X]::XInputGetState(0, [ref]$q); L "xinput $r $($q.b) $($q.lt) $($q.lx) $($q.ly)"; $p.StandardInput.Close(); $p.WaitForExit(5000); L "pad kod $($p.ExitCode)"
           L (& $x remove); L (& $x status); L (pnputil /enum-drivers | sls 'MttVDD|ViGEm' )
@@ -46,3 +46,24 @@ jobs:
         run: |
           git config user.name PakerSoft.com; git config user.email PakerSoft@gmail.com; git checkout -q --orphan badanie-wynik; git rm -rfq --cached .; git add -f wynik.txt; git commit -qm wynik; git push -qf origin badanie-wynik
     permissions: { contents: write }
+  arm:
+    runs-on: windows-11-arm
+    timeout-minutes: 15
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; $o = "$PWD\wynik.txt"; function L($x) { $x | Out-String -Width 220 | Tee-Object -FilePath $o -Append | Write-Host }
+          mkdir t | Out-Null; iwr https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe -OutFile t\vigem.exe; $p = Start-Process t\vigem.exe -ArgumentList '/qn' -Wait -PassThru; L "inst $($p.ExitCode)"
+          L ([Environment]::OSVersion.VersionString + ' ' + (gcim Win32_OperatingSystem).Caption); L (gci C:\Windows\INF\xusb*)
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          git clone -q https://github.com/nefarius/ViGEmClient t\vc
+          @("@call `"$vs\VC\Auxiliary\Build\vcvarsall.bat`" arm64", "cl /nologo /w /O2 /EHsc /MT /DUNICODE /D_UNICODE /DNOMINMAX /It\vc\include desktop\helper\PakerPad.cpp t\vc\src\ViGEmClient.cpp /Fot\ /Fet\PakerPad.exe") | Set-Content t\b.cmd -Encoding ascii; L (cmd /c t\b.cmd 2>&1)
+          $s = New-Object Diagnostics.ProcessStartInfo (Resolve-Path .\t\PakerPad.exe); $s.RedirectStandardInput = $true; $s.RedirectStandardOutput = $true; $s.RedirectStandardError = $true; $s.UseShellExecute = $false; $p = [Diagnostics.Process]::Start($s); Start-Sleep 6; $p.StandardInput.WriteLine('g 4096 200 0 -32768 32767 0 0'); $p.StandardInput.Flush(); Start-Sleep 1
+          L (Get-PnpDevice | ? InstanceId -match 'VID_045E|VIGEM' | fl InstanceId, Status, Problem, FriendlyName)
+          Add-Type 'using System; using System.Runtime.InteropServices; public class X { [StructLayout(LayoutKind.Sequential)] public struct S { public uint n; public ushort b; public byte lt, rt; public short lx, ly, rx, ry; } [DllImport("xinput1_4.dll")] public static extern uint XInputGetState(uint i, out S s); }'
+          $q = New-Object X+S; $r = [X]::XInputGetState(0, [ref]$q); L "xinput $r $($q.b) $($q.lt) $($q.lx) $($q.ly)"; $p.StandardInput.Close(); $p.WaitForExit(5000); L "pad kod $($p.ExitCode) $($p.StandardOutput.ReadToEnd()) $($p.StandardError.ReadToEnd())"; exit 0
+      - if: always()
+        run: |
+          git config user.name PakerSoft.com; git config user.email PakerSoft@gmail.com; git checkout -q --orphan badanie-arm; git rm -rfq --cached .; git add -f wynik.txt; git commit -qm wynik; git push -qf origin badanie-arm

@@ -6,7 +6,7 @@
 #pragma comment(lib, "setupapi.lib")
 int main() {
     PVIGEM_CLIENT c = vigem_alloc(); if (!c) return 6; if (!VIGEM_SUCCESS(vigem_connect(c))) return 4;
-    PVIGEM_TARGET t = vigem_target_x360_alloc(); if (!VIGEM_SUCCESS(vigem_target_add(c, t))) return 6;
+    PVIGEM_TARGET t = vigem_target_x360_alloc(); VIGEM_ERROR e = vigem_target_add(c, t); if (!VIGEM_SUCCESS(e)) { fprintf(stderr, "x360 %08x\n", (unsigned)e); return 6; }
     XUSB_REPORT r; XUSB_REPORT_INIT(&r); vigem_target_x360_update(c, t, r); printf("READY\n"); fflush(stdout);
     char l[160];
     while (fgets(l, sizeof l, stdin)) {
