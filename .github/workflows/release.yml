@@ -57,7 +57,7 @@ jobs:
             set -euo pipefail
             u=https://github.com/jkusa87-art/Radio-by-Paker; git clone -q --depth 1 -b podpisane-phone-link "$u" podpisane
             [ "$(cat podpisane/commit.txt)" = "$GITHUB_SHA" ] || { echo "::error::podpisany jest inny commit"; exit 1; }
-            bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); cert(){ "$bt/apksigner" verify --print-certs "$1" | grep 'certificate SHA-256 digest:' | sort -u; }
+            bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); cert(){ "$bt/apksigner" verify --print-certs "$1" | grep 'certificate SHA-256 digest:' | sed 's/.*digest: //' | sort -u; }
             curl -fsSL -o radio.apk "$u/releases/latest/download/Radio-Android.apk"; [ "$(cert podpisane/Phone-Link-Android.apk)" = "$(cert radio.apk)" ]
             V=$(node -p "require('./desktop/package.json').version"); "$bt/aapt2" dump badging podpisane/Phone-Link-Android.apk | grep "^package: name='io.github.jkusa87art.phonelink'.*versionName='$V'"
             cp podpisane/Phone-Link-Android.apk .; exit 0
@@ -151,7 +151,7 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_REF_NAME#wydaj-}"; v="${tag#v}"; [ "$v" = "$(node -p "require('./desktop/package.json').version")" ]
           cd out; test -s Phone-Link-Windows.exe; test -s Phone-Link-Android.apk
-          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); cert(){ "$bt/apksigner" verify --print-certs "$1" | grep 'certificate SHA-256 digest:'; }
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); cert(){ "$bt/apksigner" verify --print-certs "$1" | grep 'certificate SHA-256 digest:' | sed 's/.*digest: //' | sort -u; }
           prev=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""')
           if [ -n "$prev" ]; then gh release download "$prev" -p Phone-Link-Android.apk -D ../prev; [ "$(cert Phone-Link-Android.apk)" = "$(cert ../prev/Phone-Link-Android.apk)" ]; fi
           sha256sum * > ../SHA256SUMS.txt
