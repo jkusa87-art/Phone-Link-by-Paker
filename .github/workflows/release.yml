@@ -16,6 +16,7 @@ jobs:
         with: { node-version: 22 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
+      - run: for f in tests/*.js; do node --check "$f" || exit 1; done
       - run: tests/build-fake.sh && node tests/link.test.js && node tests/tools.test.js
       - uses: actions/upload-artifact@v4
         with: { name: fake, path: tests/*.jar, if-no-files-found: error }
