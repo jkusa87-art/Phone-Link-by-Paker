@@ -120,9 +120,9 @@ function keyLine(l) { if (keysExe && keysExe.stdin.writable) keysExe.stdin.write
 function stopKeys() { if (mem.ctl || mem.typeCodes) return; const p = keysExe; keysExe = null; if (p) p.stdin.end(); }
 function onEvent(e) {
   if (['m', 'b', 'w', 'k', 'x'].includes(e.t)) { if (!mem.ctl) return; startKeys(); for (const l of lines(e)) keyLine(l); return; }
-  if (e.t === 'clip' && mem.clip && typeof e.s === 'string') { lastClip = e.s; clipboard.writeText(e.s); return; }
+  if (e.t === 'clip' && mem.clip && typeof e.s === 'string') { setClip(e.s); return; }
   if (e.t === 'code' && typeof e.s === 'string' && e.s.length < 8000) {
-    scans = [{ kind: 'code', text: e.s, format: String(e.f || '').slice(0, 20) }, ...scans].slice(0, 30); clipboard.writeText(e.s); lastClip = e.s;
+    scans = [{ kind: 'code', text: e.s, format: String(e.f || '').slice(0, 20) }, ...scans].slice(0, 30); setClip(e.s);
     if (mem.typeCodes) { startKeys(); for (const l of lines({ t: 'x', s: e.s.replace(/[\u0000-\u0008\u000a-\u001f\u007f]/g, ' ') })) keyLine(l); for (const l of lines({ t: 'k', k: 'Enter' })) keyLine(l); }
     push(); return;
   }
@@ -137,16 +137,19 @@ async function getDoc(ids, pdf) {
   scans = [...out.map((f) => ({ kind: 'doc', file: f, text: path.basename(f), pages: pdf ? pages.length : 1 })).reverse(), ...scans].slice(0, 30); push();
 }
 /** Schowek komputera → telefon. Tekstów oznaczonych przez menedżery haseł jako prywatne nie wysyłamy. */
-function secret() { try { return isWin && clipboard.has('ExcludeClipboardContentFromMonitorProcessing'); } catch { return false; } }
-function clipWatch() {
-  clearInterval(clipT); clipT = null; if (!mem.clip) return; try { lastClip = clipboard.readText(); } catch { lastClip = ''; }
-  clipT = setInterval(() => {
-    if (!peer || !info || !info.clip) return;
+const PRIVATE = 'electron application/osclipboard;format="ExcludeClipboardContentFromMonitorProcessing"';
+const setClip = (t) => { lastClip = t; clipboard.writeText(t).catch((e) => console.error('schowek', e.message)); };
+async function clipWatch() {
+  clearInterval(clipT); clipT = null; if (!mem.clip) return;
+  let busyClip = false, first = true;
+  clipT = setInterval(async () => {
+    if (busyClip) return; busyClip = true;
     try {
-      const t = clipboard.readText(); if (!t || t === lastClip) return; lastClip = t; if (t.length > 120000) return;
-      if (secret()) return;
+      const t = await clipboard.readText(); if (first) { first = false; lastClip = t; return; } // to, co było przed włączeniem, zostaje na komputerze
+      if (!peer || !info || !info.clip || !t || t === lastClip) return;
+      const hidden = isWin && await clipboard.has(PRIVATE); lastClip = t; if (hidden || t.length > 120000) return;
       const b = Buffer.from(t), r = peer.request('POST', '/clip', { 'content-length': b.length }, (a) => a.resume()); r.on('error', () => {}); r.end(b);
-    } catch (e) { console.error('schowek', e.message); }
+    } catch (e) { console.error('schowek', e.message); } finally { busyClip = false; }
   }, 700);
 }
 function end(k) { const r = busy[k]; busy[k] = null; live[k] = false; if (r) r.destroy(); if (k === 'cam') { lastFrame = null; stopCam(); } push(); }
@@ -237,7 +240,7 @@ const cmds = {
   showFile: (f) => { if (path.dirname(path.resolve(String(f))) === path.resolve(saveDir())) shell.showItemInFolder(path.resolve(String(f))); },
   mute: (on) => { mute = !!on; push(); },
   listen: async (on) => { try { if (on) browser = await listen.start(); else { listen.stop(); browser = null; } } catch { browser = null; } push(); },
-  copy: (s) => clipboard.writeText(String(s)),
+  copy: (s) => setClip(String(s)),
 };
 ipcMain.handle('cmd', (e, name, arg) => { if (!win || e.sender !== win.webContents || !Object.hasOwn(cmds, name)) return null; return cmds[name](arg); });
 ipcMain.on('sync', (e, k) => { e.returnValue = k === 'version' ? app.getVersion() : null; });
