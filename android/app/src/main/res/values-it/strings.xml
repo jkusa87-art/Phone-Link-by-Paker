@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Telefono come chiavetta, webcam e microfono by Paker</string>
+    <string name="ch_run">Condivisione del telefono</string>
+    <string name="ch_pair">Nuovi computer</string>
+    <string name="n_on">Pronto per il computer</string>
+    <string name="n_use">In uso da %1$s</string>
+    <string name="n_pair">«%1$s» vuole collegarsi: tocca per rispondere</string>
+    <string name="n_stop">Disattiva</string>
+    <string name="sd">Scheda SD</string>
+</resources>

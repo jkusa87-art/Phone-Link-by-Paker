@@ -1,0 +1,140 @@
+name: Wydanie
+on:
+  push:
+    branches: ['main', 'test-*', 'wydaj-v*']
+permissions:
+  contents: write
+jobs:
+  rdzen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - run: tests/build-fake.sh && node tests/link.test.js
+      - uses: actions/upload-artifact@v4
+        with: { name: fake, path: tests/*.jar, if-no-files-found: error }
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - run: ./sync.sh
+      - name: Wersja testowa i emulator
+        run: |
+          cd android && gradle assembleDebug --no-daemon
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: node tests/android.test.js android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: zrzuty-android, path: shots }
+      - name: APK do wydania (klucz paker)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PAKER_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ]; then
+            echo "::warning::Brak sekretu ANDROID_KEYSTORE_BASE64"
+            case "$GITHUB_REF_NAME" in wydaj-*) echo "::error::Wydanie wymaga klucza paker"; exit 1;; esac
+            exit 0
+          fi
+          trap 'rm -f "$RUNNER_TEMP/paker.keystore"' EXIT
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/paker.keystore"; export PAKER_KS_FILE="$RUNNER_TEMP/paker.keystore"
+          V=$(node -p "require('./desktop/package.json').version"); IFS=. read -r A B C <<< "$V"
+          (cd android && gradle assembleRelease --no-daemon -PverName="$V" -PverCode="$((A*10000 + B*100 + C))")
+          cp android/app/build/outputs/apk/release/app-release.apk Phone-Link-Android.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs Phone-Link-Android.apk | grep SHA-256
+      - uses: actions/upload-artifact@v4
+        with: { name: gotowe-android, path: Phone-Link-Android.apk, if-no-files-found: ignore }
+  windows:
+    runs-on: windows-latest
+    needs: rdzen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/download-artifact@v4
+        with: { name: fake, path: tests }
+      - name: Składniki (rclone, WinFsp, adb)
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: ./desktop/helper/parts.ps1
+      - name: Wirtualna kamera
+        shell: pwsh
+        run: ./desktop/helper/build-cam.ps1
+      - name: Program
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist:win -- --publish never
+      - name: Instalator (NSIS)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+          $v = node -p "require('./desktop/package.json').version"
+          Push-Location desktop\installer
+          & "C:\Program Files (x86)\NSIS\makensis.exe" /V2 /DVERSION=$v /DSRCDIR=..\dist\win-unpacked phonelink.nsi
+          if ($LASTEXITCODE) { throw 'makensis' }
+          Pop-Location
+          Copy-Item "desktop\installer\Phone-Link-Setup-$v.exe" Phone-Link-Windows.exe
+      - name: Instalacja, działanie i odinstalowanie
+        shell: pwsh
+        run: |
+          choco install ffmpeg -y --no-progress | Select-Object -Last 2
+          Start-Process .\Phone-Link-Windows.exe -ArgumentList '/S' -Wait
+          $d = "$env:ProgramFiles\Phone as USB Drive by Paker"; $exe = "$d\Phone as USB Drive by Paker.exe"
+          if (-not (Test-Path $exe)) { throw 'nie zainstalowano' }
+          npm install --no-save --no-audit --no-fund playwright-core
+          node tests/win.test.js $exe; if ($LASTEXITCODE) { throw 'test' }
+          $w = New-Object -ComObject WScript.Shell; $desk = [Environment]::GetFolderPath('Desktop')
+          $l = $w.CreateShortcut("$desk\nasz.lnk"); $l.TargetPath = $exe; $l.Save(); $l = $w.CreateShortcut("$desk\obcy.lnk"); $l.TargetPath = "$env:WINDIR\notepad.exe"; $l.Save()
+          Start-Process .\Phone-Link-Windows.exe -ArgumentList '/S' -Wait # aktualizacja na wierzch
+          Start-Process "$d\Odinstaluj.exe" -ArgumentList '/S' -Wait; Start-Sleep 12
+          if (Test-Path $exe) { throw 'program został po odinstalowaniu' }
+          if (Test-Path "$desk\nasz.lnk") { throw 'skrót został' }; if (-not (Test-Path "$desk\obcy.lnk")) { throw 'usunięto obcy skrót' }
+          if (Test-Path 'Registry::HKEY_CLASSES_ROOT\CLSID\{6D1F0C52-8B3E-4F0A-A71C-529E3BD40761}') { throw 'kamera została w rejestrze' }
+          if (Test-Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerPhoneLink') { throw 'wpis został' }
+          Write-Host 'instalacja, aktualizacja i odinstalowanie w porządku'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: zrzuty-windows, path: shots }
+      - uses: actions/upload-artifact@v4
+        with: { name: gotowe-windows, path: Phone-Link-Windows.exe, if-no-files-found: error }
+  wydanie:
+    if: startsWith(github.ref_name, 'wydaj-v')
+    needs: [rdzen, android, windows]
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: gotowe-*, path: out, merge-multiple: true }
+      - run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#wydaj-}"; v="${tag#v}"; [ "$v" = "$(node -p "require('./desktop/package.json').version")" ]
+          cd out; test -s Phone-Link-Windows.exe; test -s Phone-Link-Android.apk
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); cert(){ "$bt/apksigner" verify --print-certs "$1" | grep 'certificate SHA-256 digest:'; }
+          prev=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""')
+          if [ -n "$prev" ]; then gh release download "$prev" -p Phone-Link-Android.apk -D ../prev; [ "$(cert Phone-Link-Android.apk)" = "$(cert ../prev/Phone-Link-Android.apk)" ]; fi
+          sha256sum * > ../SHA256SUMS.txt
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Telefon jako Pendrive, Kamera i Mikrofon $v" --notes-file ../ZMIANY.md * ../SHA256SUMS.txt
+          gh release download "$tag" -D ../check && (cd ../check && sha256sum -c SHA256SUMS.txt)
+          gh release edit "$tag" --draft=false --latest

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Telefón ako USB kľúč, kamera a mikrofón by Paker</string>
+    <string name="ch_run">Zdieľanie telefónu</string>
+    <string name="ch_pair">Nové počítače</string>
+    <string name="n_on">Pripravené pre počítač</string>
+    <string name="n_use">Používa: %1$s</string>
+    <string name="n_pair">„%1$s“ sa chce pripojiť – ťuknutím odpovedzte</string>
+    <string name="n_stop">Vypnúť</string>
+    <string name="sd">Karta SD</string>
+</resources>

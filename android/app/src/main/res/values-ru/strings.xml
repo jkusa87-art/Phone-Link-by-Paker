@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Телефон как флешка, камера и микрофон by Paker</string>
+    <string name="ch_run">Доступ к телефону</string>
+    <string name="ch_pair">Новые компьютеры</string>
+    <string name="n_on">Готово к подключению компьютера</string>
+    <string name="n_use">Использует: %1$s</string>
+    <string name="n_pair">«%1$s» хочет подключиться – нажмите, чтобы ответить</string>
+    <string name="n_stop">Выключить</string>
+    <string name="sd">Карта SD</string>
+</resources>

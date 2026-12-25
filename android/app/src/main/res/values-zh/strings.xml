@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">手机变U盘、摄像头和麦克风 by Paker</string>
+    <string name="ch_run">手机共享</string>
+    <string name="ch_pair">新电脑</string>
+    <string name="n_on">已准备好连接电脑</string>
+    <string name="n_use">正在使用：%1$s</string>
+    <string name="n_pair">“%1$s”请求连接，点按以回应</string>
+    <string name="n_stop">关闭</string>
+    <string name="sd">SD 卡</string>
+</resources>

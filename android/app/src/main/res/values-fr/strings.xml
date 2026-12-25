@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Téléphone clé USB, webcam et micro by Paker</string>
+    <string name="ch_run">Partage du téléphone</string>
+    <string name="ch_pair">Nouveaux ordinateurs</string>
+    <string name="n_on">Prêt pour votre ordinateur</string>
+    <string name="n_use">Utilisé par %1$s</string>
+    <string name="n_pair">« %1$s » veut se connecter – touchez pour répondre</string>
+    <string name="n_stop">Désactiver</string>
+    <string name="sd">Carte SD</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Móvil como USB, cámara web y micrófono by Paker</string>
+    <string name="ch_run">Uso compartido del móvil</string>
+    <string name="ch_pair">Ordenadores nuevos</string>
+    <string name="n_on">Listo para tu ordenador</string>
+    <string name="n_use">En uso por %1$s</string>
+    <string name="n_pair">«%1$s» quiere conectarse: toca para responder</string>
+    <string name="n_stop">Desactivar</string>
+    <string name="sd">Tarjeta SD</string>
+</resources>

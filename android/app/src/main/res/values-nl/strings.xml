@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Telefoon als USB-stick, webcam en microfoon by Paker</string>
+    <string name="ch_run">Telefoon delen</string>
+    <string name="ch_pair">Nieuwe computers</string>
+    <string name="n_on">Klaar voor uw computer</string>
+    <string name="n_use">In gebruik door %1$s</string>
+    <string name="n_pair">“%1$s” wil verbinden – tik om te antwoorden</string>
+    <string name="n_stop">Uitschakelen</string>
+    <string name="sd">SD-kaart</string>
+</resources>

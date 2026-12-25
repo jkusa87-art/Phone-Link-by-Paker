@@ -1,0 +1,121 @@
+package io.github.jkusa87art.phonelink
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.LinkProperties
+import android.net.Network
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
+
+/** Okno programu. Interfejs to wspólny kod z folderu shared/ (WebView). */
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private var ready = false
+    private var waiting: String? = null // funkcja, która czeka na zgodę
+    private var startAfter = false
+    private var shownCode: String? = null
+    private var net: ConnectivityManager.NetworkCallback? = null
+
+    companion object {
+        @Volatile var visible = false
+        private const val HOST = "appassets.androidplatform.net"
+        private const val PERM = 1
+        private const val NOTIF = 2
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        window.statusBarColor = Color.parseColor("#0F1420"); window.navigationBarColor = Color.parseColor("#0F1420")
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true) // tylko wersja testowa
+        web = WebView(this); web.setBackgroundColor(Color.parseColor("#0F1420"))
+        web.settings.javaScriptEnabled = true; web.settings.domStorageEnabled = true; web.settings.allowFileAccess = false; web.settings.allowContentAccess = false
+        val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = loader.shouldInterceptRequest(r.url)
+            override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean { if (r.url.host == HOST) return false; open(r.url.toString()); return true }
+            override fun onPageFinished(v: WebView, url: String) { ready = true; push() }
+        }
+        web.addJavascriptInterface(Bridge(), "PakerAndroid")
+        val root = FrameLayout(this); root.addView(web, FrameLayout.LayoutParams(-1, -1)); setContentView(PakerEdge.wrap(this, root))
+        web.loadUrl("https://$HOST/assets/index.html")
+        net = object : ConnectivityManager.NetworkCallback() { override fun onLinkPropertiesChanged(n: Network, l: LinkProperties) = Hub.changed(); override fun onLost(n: Network) = Hub.changed() }
+        try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(net!!) } catch (_: Exception) { net = null }
+    }
+    override fun onStart() { super.onStart(); visible = true; Hub.listener = { push() } }
+    override fun onResume() {
+        super.onResume()
+        waiting?.let { if (it == "drive" && Hub.perm(this, it)) { waiting = null; Hub.setOn(this, it, true) } }
+        Hub.service?.refresh(); push()
+    }
+    override fun onStop() { visible = false; Hub.listener = null; super.onStop() }
+    override fun onDestroy() { net?.let { try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } catch (_: Exception) {} }; web.destroy(); super.onDestroy() }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() { web.evaluateJavascript("window.PakerPhone&&PakerPhone.back()") { if (it != "true" && !isFinishing) finish() } }
+
+    private fun push() {
+        if (!ready || isDestroyed) return
+        web.evaluateJavascript("window.PakerPhone&&PakerPhone.state(${Hub.state(this)})", null)
+        val p = Hub.pairing
+        if (p?.second != shownCode) { shownCode = p?.second; web.evaluateJavascript("window.PakerPhone&&PakerPhone.code(${if (p == null) "null" else JSONObject().put("pc", p.first).put("code", p.second).toString()})", null) }
+    }
+    private fun open(u: String) { if (Regex("^(https|mailto):").containsMatchIn(u)) try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) } catch (_: ActivityNotFoundException) {} }
+    private fun go(vararg l: Intent) { for (i in l) try { startActivity(i); return } catch (_: Exception) {} }
+
+    private fun start() { startAfter = false; startForegroundService(Intent(this, LinkService::class.java)) }
+    private fun ask(f: String) {
+        waiting = f
+        when (f) {
+            "drive" -> if (Build.VERSION.SDK_INT >= 30) go(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")), Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) else requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), PERM)
+            "cam" -> requestPermissions(arrayOf(Manifest.permission.CAMERA), PERM)
+            "mic" -> requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PERM)
+        }
+    }
+    override fun onRequestPermissionsResult(code: Int, p: Array<out String>, r: IntArray) {
+        super.onRequestPermissionsResult(code, p, r)
+        if (code == NOTIF) { if (startAfter) start(); return }
+        val f = waiting ?: return; waiting = null
+        if (Hub.perm(this, f)) Hub.setOn(this, f, true)
+        else if (p.isNotEmpty() && !shouldShowRequestPermissionRationale(p[0])) go(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) // odmowa na stałe: zostaje ustawienie systemu
+        push()
+    }
+
+    /** Most JS → Android (window.PakerAndroid). */
+    inner class Bridge {
+        @JavascriptInterface fun state(): String = Hub.state(this@MainActivity).toString()
+        @JavascriptInterface fun version(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        @JavascriptInterface fun openUrl(u: String) { runOnUiThread { open(u) } }
+        @JavascriptInterface fun setLang(l: String) { Hub.prefs(this@MainActivity).edit().putString("lang", l).apply(); runOnUiThread { Hub.service?.refresh() } }
+        @JavascriptInterface fun cmd(name: String, arg: String) { runOnUiThread { if (!isDestroyed) run(name, arg) } }
+        private fun run(name: String, arg: String) {
+            val c = this@MainActivity
+            when (name) {
+                "start" -> if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !startAfter) { startAfter = true; requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIF) } else start()
+                "stop" -> stopService(Intent(c, LinkService::class.java))
+                "feature" -> { val (f, v) = arg.split(':'); if (f in Hub.FEATURES) Hub.setOn(c, f, v == "1") }
+                "ask" -> if (arg in Hub.FEATURES) ask(arg)
+                "readOnly" -> { Hub.prefs(c).edit().putBoolean("readOnly", arg == "1").apply(); push() }
+                "removePc" -> { val s = Hub.service; if (s != null) s.remove(arg) else Hub.editPcs(c) { it.remove(arg) } }
+                "pair" -> { val a = Hub.answer; Hub.pairing = null; Hub.answer = null; shownCode = null; if (a != null) Thread { a(arg == "1") }.start() }
+                "developer" -> go(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), Intent(Settings.ACTION_DEVICE_INFO_SETTINGS), Intent(Settings.ACTION_SETTINGS))
+            }
+        }
+    }
+}

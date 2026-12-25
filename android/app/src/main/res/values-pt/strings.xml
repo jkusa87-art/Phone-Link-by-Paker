@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Telemóvel como pen USB, webcam e microfone by Paker</string>
+    <string name="ch_run">Partilha do telemóvel</string>
+    <string name="ch_pair">Novos computadores</string>
+    <string name="n_on">Pronto para o computador</string>
+    <string name="n_use">Em uso por %1$s</string>
+    <string name="n_pair">«%1$s» quer ligar-se – toque para responder</string>
+    <string name="n_stop">Desligar</string>
+    <string name="sd">Cartão SD</string>
+</resources>

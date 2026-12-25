@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Handy als USB-Stick, Webcam und Mikrofon by Paker</string>
+    <string name="ch_run">Handyfreigabe</string>
+    <string name="ch_pair">Neue Computer</string>
+    <string name="n_on">Bereit für Ihren Computer</string>
+    <string name="n_use">Genutzt von %1$s</string>
+    <string name="n_pair">„%1$s“ möchte sich verbinden – zum Antworten tippen</string>
+    <string name="n_stop">Ausschalten</string>
+    <string name="sd">SD-Karte</string>
+</resources>

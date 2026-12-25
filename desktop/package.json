@@ -1,0 +1,20 @@
+{
+  "name": "phone-link-by-paker",
+  "version": "0.9.0",
+  "description": "Telefon jako Pendrive, Kamera i Mikrofon by Paker",
+  "main": "main.js",
+  "author": "PakerSoft (https://pakersoft.com)",
+  "license": "GPL-3.0",
+  "homepage": "https://pakersoft.com/?app=phone-link",
+  "scripts": { "start": "node sync.js && electron .", "dist:win": "node sync.js && electron-builder --win dir" },
+  "devDependencies": { "electron": "^45.8.2", "electron-builder": "^26.0.0" },
+  "build": {
+    "appId": "io.github.jkusa87art.phonelink",
+    "productName": "Phone as USB Drive by Paker",
+    "executableName": "Phone as USB Drive by Paker",
+    "files": ["main.js", "preload.js", "link.js", "drive.js", "listen.js", "listen.html", "paker-folder.js", "app/**/*", "icon.png"],
+    "extraResources": [{ "from": "vendor", "to": "." }],
+    "win": { "target": "dir", "icon": "build/icon.ico" },
+    "npmRebuild": false
+  }
+}

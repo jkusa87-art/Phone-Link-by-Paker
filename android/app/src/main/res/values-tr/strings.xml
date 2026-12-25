@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Telefon: USB Bellek, Kamera ve Mikrofon by Paker</string>
+    <string name="ch_run">Telefon paylaşımı</string>
+    <string name="ch_pair">Yeni bilgisayarlar</string>
+    <string name="n_on">Bilgisayarınız için hazır</string>
+    <string name="n_use">Kullanan: %1$s</string>
+    <string name="n_pair">“%1$s” bağlanmak istiyor – yanıtlamak için dokunun</string>
+    <string name="n_stop">Kapat</string>
+    <string name="sd">SD kart</string>
+</resources>
