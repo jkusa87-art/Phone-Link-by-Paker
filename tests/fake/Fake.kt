@@ -30,5 +30,5 @@ fun main(a: Array<String>) {
     val idf = File(root.parentFile, "identity.bin"); val id = if (idf.exists()) Identity.load(idf.readBytes()) else Identity.create().also { idf.writeBytes(it.save()) }
     val s = Server(phone, id, port, port + 1); s.start(); println("READY ${s.localPort}")
     while (true) { val l = readLine() ?: break; when { l == "yes" -> ask?.invoke(true); l == "no" -> ask?.invoke(false); l == "ro" -> ro = !ro; l.startsWith("turn ") -> turn = l.drop(5).toInt(); l.startsWith("off ") -> off.add(l.drop(4)); l.startsWith("on ") -> off.remove(l.drop(3)); l == "drop" -> pcs.keys.forEach { s.drop(it) }; l.startsWith("ev ") -> println("EMIT ${s.emit(l.drop(3))}"); l == "quit" -> break } }
-    s.close()
+    s.close(); Thread.sleep(500)
 }

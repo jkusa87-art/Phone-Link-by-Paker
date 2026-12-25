@@ -137,15 +137,16 @@ async function getDoc(ids, pdf) {
   scans = [...out.map((f) => ({ kind: 'doc', file: f, text: path.basename(f), pages: pdf ? pages.length : 1 })).reverse(), ...scans].slice(0, 30); push();
 }
 /** Schowek komputera → telefon. Tekstów oznaczonych przez menedżery haseł jako prywatne nie wysyłamy. */
+function secret() { try { return isWin && clipboard.has('ExcludeClipboardContentFromMonitorProcessing'); } catch { return false; } }
 function clipWatch() {
   clearInterval(clipT); clipT = null; if (!mem.clip) return; try { lastClip = clipboard.readText(); } catch { lastClip = ''; }
   clipT = setInterval(() => {
     if (!peer || !info || !info.clip) return;
     try {
       const t = clipboard.readText(); if (!t || t === lastClip) return; lastClip = t; if (t.length > 120000) return;
-      if (isWin && clipboard.readBuffer('ExcludeClipboardContentFromMonitorProcessing').length) return;
+      if (secret()) return;
       const b = Buffer.from(t), r = peer.request('POST', '/clip', { 'content-length': b.length }, (a) => a.resume()); r.on('error', () => {}); r.end(b);
-    } catch { /* schowek zajęty przez inny program */ }
+    } catch (e) { console.error('schowek', e.message); }
   }, 700);
 }
 function end(k) { const r = busy[k]; busy[k] = null; live[k] = false; if (r) r.destroy(); if (k === 'cam') { lastFrame = null; stopCam(); } push(); }

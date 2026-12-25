@@ -6,7 +6,8 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plink-')), root = path.join(d
 for (const d of [root, sd, path.join(root, 'DCIM')]) fs.mkdirSync(d);
 fs.writeFileSync(jpg, Buffer.concat([Buffer.from([255, 216]), Buffer.alloc(5000, 7), Buffer.from([255, 217])])); fs.writeFileSync(path.join(root, 'DCIM', 'zdjęcie & 1%.txt'), '0123456789'); fs.writeFileSync(path.join(dir, 'secret.txt'), 'x'); fs.symlinkSync(dir, path.join(root, 'out'));
 const here = __dirname, jars = ['fake.jar', 'kotlin-stdlib.jar'].map((f) => path.join(here, f)).filter(fs.existsSync).join(path.delimiter);
-const jvm = cp.spawn('java', ['-Dstdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', jars, 'FakeKt', root, sd, jpg, '47800'], { stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, LC_ALL: 'C.UTF-8' } });
+const jvm = cp.spawn('java', ['-Dstdout.encoding=UTF-8', '-Dfile.encoding=UTF-8', '-cp', jars, 'FakeKt', root, sd, jpg, '47800'], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, LC_ALL: 'C.UTF-8' } });
+let bad = ''; jvm.stderr.on('data', (d) => { bad += d; });
 let log = ''; const waits = []; jvm.stdout.on('data', (d) => { log += d; waits.slice().forEach((w) => w()); });
 const until = (re) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('brak ' + re + ' w: ' + log)), 15000); const w = () => { const m = re.exec(log); if (m) { clearTimeout(t); waits.splice(waits.indexOf(w), 1); log = log.replace(m[0], ''); ok(m); } }; waits.push(w); w(); });
 const say = (s) => jvm.stdin.write(s + '\n'), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -82,5 +83,9 @@ let n = 0; const t = async (name, f) => { await f(); n++; console.log('ok  ' + n
   });
   await t('odłączenie komputera na telefonie', async () => { const w = new Promise((ok) => { const r = p.request('GET', '/mic', {}, (a) => { a.resume(); a.on('close', ok); a.on('error', ok); }); r.on('error', ok); r.end(); }); await until(/USING mic true/); say('drop'); await w; await until(/USING mic false/); });
   await t('rozparowanie', async () => { await p.call('POST', '/unpair'); await assert.rejects(p.call('GET', '/info'), (e) => e.status === 401); });
+  await t('wyłączenie przy otwartych strumieniach bez wyjątku', async () => {
+    say('ev {}'); const w = pair(at, 'PC', async () => { await until(/CODE/); say('yes'); return true; }); const k2 = await w, q = new Peer(at, k2.fp, k2.token); for (const u of ['/events?ctl=1', '/mic', '/cam']) { const r = q.request('GET', u, {}, (a) => { a.resume(); a.on('error', () => {}); }); r.on('error', () => {}); r.end(); }
+    await until(/USING cam true/); await sleep(300); say('quit'); await new Promise((r) => jvm.once('exit', r)); assert.doesNotMatch(bad, /Exception in thread/);
+  });
   console.log(n + ' testów w porządku');
-})().then(() => 0, (e) => { console.error(e); return 1; }).then((c) => { say('quit'); setTimeout(() => { jvm.kill(); fs.rmSync(dir, { recursive: true, force: true }); process.exit(c); }, 300); });
+})().then(() => 0, (e) => { console.error(e); return 1; }).then((c) => { if (jvm.exitCode === null) say('quit'); setTimeout(() => { jvm.kill(); fs.rmSync(dir, { recursive: true, force: true }); process.exit(c); }, 300); });

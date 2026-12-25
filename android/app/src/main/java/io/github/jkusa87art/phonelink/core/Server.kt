@@ -104,7 +104,7 @@ class Server(private val phone: Phone, private val identity: Identity, private v
                 catch (_: RuntimeException) { if (!r.sent) { r.close = true; r.send(500) }; return } // np. aparat zajęty przez inną aplikację
                 if (!r.sent || r.close || q.h("connection").equals("close", true) || !q.body.drain()) return
             }
-        } catch (_: IOException) { } catch (_: RuntimeException) { } finally { socks.remove(c); kill(c) }
+        } catch (_: IOException) { } catch (_: RuntimeException) { } catch (_: InterruptedException) { /* wyłączono udostępnianie */ } finally { socks.remove(c); kill(c) }
     }
 
     private fun route(c: SSLSocket, q: Request, r: Response) {
