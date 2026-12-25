@@ -141,12 +141,14 @@ const PRIVATE = 'electron application/osclipboard;format="ExcludeClipboardConten
 const setClip = (t) => { lastClip = t; clipboard.writeText(t).catch((e) => console.error('schowek', e.message)); };
 async function clipWatch() {
   clearInterval(clipT); clipT = null; if (!mem.clip) return;
-  let busyClip = false, first = true;
+  let busyClip = false;
+  /* to, co było w schowku przed włączeniem, zostaje na komputerze */
+  const mark = lastClip = {}; const start = await clipboard.readText().catch(() => ''); if (lastClip === mark) lastClip = start; if (clipT || !mem.clip) return;
   clipT = setInterval(async () => {
     if (busyClip) return; busyClip = true;
     try {
-      const t = await clipboard.readText(); if (first) { first = false; lastClip = t; return; } // to, co było przed włączeniem, zostaje na komputerze
-      if (!peer || !info || !info.clip || !t || t === lastClip) return;
+      const was = lastClip, t = await clipboard.readText(); // w trakcie odczytu mógł przyjść tekst z telefonu
+      if (!peer || !info || !info.clip || !t || t === was || t === lastClip) return;
       const hidden = isWin && await clipboard.has(PRIVATE); lastClip = t; if (hidden || t.length > 120000) return;
       const b = Buffer.from(t), r = peer.request('POST', '/clip', { 'content-length': b.length }, (a) => a.resume()); r.on('error', () => {}); r.end(b);
     } catch (e) { console.error('schowek', e.message); } finally { busyClip = false; }
