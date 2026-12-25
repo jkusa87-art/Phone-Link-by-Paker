@@ -11,6 +11,8 @@ Telefon z Androidem zastąpi pendrive, kamerę, mikrofon i głośnik komputera z
 | Mikrofon | mikrofon telefonu; żeby widziały go inne programy, trzeba zainstalować darmowy [VB-CABLE](https://vb-audio.com/Cable/) |
 | Głośnik | dźwięk komputera w telefonie albo w przeglądarce na innych urządzeniach |
 | Gładzik, klawiatura, pilot | mysz, pisanie i skróty z telefonu, zmiana slajdów (także przyciskami głośności), stoper, głośność i odtwarzanie |
+| Drugi monitor | telefon jako dodatkowy monitor albo kopia ekranu; dotyk steruje myszą |
+| Pad do gier | telefon jako pad Xbox 360 albo pad udający klawiaturę |
 | Wspólny schowek | tekst skopiowany na jednym urządzeniu wklejasz na drugim |
 | Skaner | dokumenty jako PDF (prostowanie, usuwanie cieni) i kody QR/kreskowe na komputer |
 
@@ -29,7 +31,14 @@ Kabel USB: włącz w telefonie debugowanie USB (Opcje programisty) albo tetherin
 
 - Sterowanie z telefonu, wspólny schowek i wpisywanie kodów są domyślnie wyłączone; włącza się je na komputerze. Haseł oznaczonych przez menedżery haseł schowek nie wysyła.
 
+## Sterowniki
+Drugi monitor i pad Xbox potrzebują sterowników. Program instaluje je dopiero po kliknięciu „Zainstaluj sterownik” i zgodzie w Windows, a przy odinstalowaniu usuwa te, które sam dodał. Kopia ekranu i pad udający klawiaturę działają bez sterowników.
+- Drugi monitor: Virtual Display Driver, podpisany przez SignPath Foundation.
+- Pad: ViGEmBus, podpisany przez Microsoft; autor zakończył jego rozwój w 2023 roku.
+
 ## Ograniczenia
+- Filmy z serwisów z ochroną obrazu mogą być na telefonie czarne.
+- Niektóre gry sieciowe z ochroną przed oszustami nie przyjmują wirtualnych padów.
 - Telefon nie steruje oknami uruchomionymi jako administrator ani oknem zgody systemu Windows.
 - Android pozwala czytać schowek tylko wtedy, gdy program jest otwarty na telefonie.
 - Windows potrzebuje wirtualnego kabla audio, żeby pokazać mikrofon telefonu innym programom.

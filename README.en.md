@@ -11,6 +11,8 @@ Your Android phone replaces a USB drive, webcam, microphone and speaker for a Wi
 | Microphone | the phone microphone; for other programs to see it, install the free [VB-CABLE](https://vb-audio.com/Cable/) |
 | Speaker | computer sound on the phone, or in a browser on other devices |
 | Touchpad, keyboard, remote | mouse, typing and shortcuts from the phone, slides (also with the volume buttons), timer, volume and playback |
+| Second monitor | the phone as an extra monitor or a copy of the screen; touch controls the mouse |
+| Gamepad | the phone as an Xbox 360 gamepad, or a gamepad that acts as a keyboard |
 | Shared clipboard | copy text on one device, paste it on the other |
 | Scanner | documents as PDF (straightened, shadows removed) and QR/barcodes sent to the computer |
 
@@ -29,7 +31,14 @@ USB cable: turn on USB debugging in the phone’s Developer options, or USB teth
 
 - Control from the phone, the shared clipboard and typing of codes are off by default and are turned on at the computer. Text marked private by password managers is not sent.
 
+## Drivers
+The second monitor and the Xbox gamepad need drivers. They are installed only after you click “Install the driver” and agree in Windows, and uninstalling the program removes the ones it added. The screen copy and the keyboard-style gamepad work without drivers.
+- Second monitor: Virtual Display Driver, signed by SignPath Foundation.
+- Gamepad: ViGEmBus, signed by Microsoft; its author ended development in 2023.
+
 ## Limits
+- Video from services with picture protection may appear black on the phone.
+- Some online games with anti-cheat reject virtual gamepads.
 - The phone cannot control windows running as administrator or the Windows permission prompt.
 - Android lets a program read the clipboard only while it is open on the phone.
 - Windows needs a virtual audio cable to show the phone microphone to other programs.

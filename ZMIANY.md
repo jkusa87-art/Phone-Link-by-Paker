@@ -1,9 +1,8 @@
-Telefon steruje komputerem i skanuje. Zaktualizuj program na telefonie i na komputerze.
+Telefon jako drugi monitor i pad do gier. Zaktualizuj program na telefonie i na komputerze.
 
-- Gładzik i klawiatura: ruch, klik, przewijanie, przeciąganie, pisanie po polsku i skróty
-- Pilot do prezentacji: slajdy także przyciskami głośności, czarny ekran, stoper, głośność i odtwarzanie
-- Wspólny schowek: kopiujesz na jednym urządzeniu, wklejasz na drugim
-- Skaner dokumentów do PDF oraz kodów QR i kreskowych; kod może się od razu wpisać tam, gdzie jest kursor
-- Obsługa pilotem telewizora
+- Drugi monitor: przeciągasz okno na ekran telefonu; dotyk klika, przytrzymanie to prawy przycisk, dwa palce przewijają
+- Kopia ekranu: telefon pokazuje główny ekran, bez sterownika
+- Pad do gier: gry widzą pad Xbox 360; jest też pad udający klawiaturę, bez sterownika
+- Sterowniki instalują się dopiero po kliknięciu i zgodzie w Windows, a odinstalowanie programu je usuwa
 
-Touchpad, keyboard, presentation remote, shared clipboard, document and barcode scanner. Update both the phone and the computer.
+The phone as a second monitor (or a copy of the screen) and as a gamepad. Update both the phone and the computer.
