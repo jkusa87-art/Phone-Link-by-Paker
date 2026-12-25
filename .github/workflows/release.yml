@@ -121,6 +121,17 @@ jobs:
         with: { name: zrzuty-windows, path: shots }
       - uses: actions/upload-artifact@v4
         with: { name: gotowe-windows, path: Phone-Link-Windows.exe, if-no-files-found: error }
+  podglad:
+    if: always() && startsWith(github.ref_name, 'test-')
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: zrzuty-*, path: z, merge-multiple: true }
+      - run: |
+          git checkout --orphan podglad && git rm -rfq --cached . && git add -f z
+          git -c user.name=PakerSoft.com -c user.email=PakerSoft@gmail.com commit -qm "Zrzuty z testów" && git push -qf origin podglad
   wydanie:
     if: startsWith(github.ref_name, 'wydaj-v')
     needs: [rdzen, android, windows]
