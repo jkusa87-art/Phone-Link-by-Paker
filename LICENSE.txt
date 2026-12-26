@@ -1,14 +1,15 @@
-Remote Help and Access by Paker (Pomoc i Dostęp Zdalny by Paker) – Copyright © 2026 PakerSoft (pakersoft.com)
+Phone as USB Drive, Webcam and Mic by Paker (Telefon jako Pendrive, Kamera i Mikrofon by Paker) – Copyright © 2026 PakerSoft (pakersoft.com)
 
-PL: Pomoc i Dostęp Zdalny by Paker jest darmowym, wolnym oprogramowaniem na licencji GNU GPL v3 (pełny tekst poniżej).
+PL: Telefon jako Pendrive, Kamera i Mikrofon by Paker jest darmowym, wolnym oprogramowaniem na licencji GNU GPL v3 (pełny tekst poniżej).
 Możesz go używać bezpłatnie w domu, w firmie, w szkole i w urzędzie. Program nie wyświetla reklam z zewnątrz i nie zbiera danych.
 Nazwa i logo programu nie są objęte licencją GPL – przeróbki muszą używać własnej nazwy.
 Używaj programu tylko do pomocy za zgodą osoby, z której urządzeniem się łączysz.
-EN: Remote Help and Access by Paker is free software licensed under the GNU GPL v3 (full text below).
+EN: Phone as USB Drive, Webcam and Mic by Paker is free software licensed under the GNU GPL v3 (full text below).
 You may use it free of charge at home, at work, at school and in public offices.
 The program's name and logo are not covered by the GPL – modified versions must use a different name.
 Use it only to help with the consent of the person whose device you connect to.
-Kod źródłowy / Source code: https://github.com/jkusa87-art/Remote-by-Paker
+Kod źródłowy / Source code: https://github.com/jkusa87-art/Phone-Link-by-Paker
+Składniki projektu / Project component notices: https://github.com/jkusa87-art/Phone-Link-by-Paker/blob/main/NOTICE.md
 Biblioteki / Libraries: qrcode-generator (MIT, Kazuhiko Arase), jsQR (Apache-2.0, Cozmo Ltd.), Electron (MIT),
 WebRTC (BSD-3-Clause, The WebRTC project authors; Android: stream-webrtc-android, Apache-2.0), OkHttp (Apache-2.0).
 „QR Code” is a registered trademark of DENSO WAVE INCORPORATED.
