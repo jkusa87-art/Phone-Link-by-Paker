@@ -8,6 +8,7 @@
   <a href="https://github.com/jkusa87-art/Phone-Link-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Phone-Link-by-Paker/total?label=downloads&style=for-the-badge" alt="Downloads"></a>
   <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL%20v3-green?style=for-the-badge" alt="GPL v3"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Android">
+  <a href="https://pakersoft.com/pomoc/?app=phone-link&lang=en"><img src="https://img.shields.io/badge/guide-how%20it%20works-7c3aed?style=for-the-badge" alt="Guide: how it works"></a>
   <a href="https://pakersoft.com/?app=phone-link"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
@@ -29,6 +30,15 @@ Always the latest version. Free, no account needed.
 Windows may show a SmartScreen warning because the files have no paid digital signature. Checksums are in `SHA256SUMS.txt` next to the release.
 
 Install and update every program with one click in **[Paker App Manager](https://github.com/jkusa87-art/Paker-Menedzer)**.
+
+## 🎬 How it works
+
+Short animated step-by-step guides to watch or read: **[see them all](https://pakersoft.com/pomoc/?app=phone-link&lang=en)**.
+
+- [Connect the phone to the computer](https://pakersoft.com/pomoc/?app=phone-link&lang=en&g=0)
+- [Phone files on the computer](https://pakersoft.com/pomoc/?app=phone-link&lang=en&g=1)
+- [The phone as a webcam](https://pakersoft.com/pomoc/?app=phone-link&lang=en&g=2)
+- [The phone as a touchpad and remote](https://pakersoft.com/pomoc/?app=phone-link&lang=en&g=3)
 
 ## 💬 Feedback and ideas
 
