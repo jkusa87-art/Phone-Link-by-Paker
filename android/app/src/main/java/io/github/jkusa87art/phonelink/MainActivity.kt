@@ -117,6 +117,11 @@ class MainActivity : Activity() {
 
     /** Most JS → Android (window.PakerAndroid). */
     inner class Bridge {
+        /** „Aktualizuj” przy nowej wersji: Menedżer aplikacji Paker instaluje sam; bez niego program otwiera plik z wydania. */
+        @JavascriptInterface fun openManager(): Boolean {
+            val p = "io.github.jkusa87art.pakermenedzer"; val i = packageManager.getLaunchIntentForPackage(p) ?: packageManager.getLeanbackLaunchIntentForPackage(p) ?: return false
+            runOnUiThread { try { startActivity(i) } catch (e: android.content.ActivityNotFoundException) { } }; return true
+        }
         @JavascriptInterface fun state(): String = Hub.state(this@MainActivity).toString()
         @JavascriptInterface fun version(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
         @JavascriptInterface fun openUrl(u: String) { runOnUiThread { open(u) } }
