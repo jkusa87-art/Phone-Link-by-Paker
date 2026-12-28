@@ -34,7 +34,7 @@ jobs:
       - run: ./sync.sh
       - name: Wersja testowa i emulator
         run: |
-          cd android && gradle assembleDebug --no-daemon
+          cd android && gradle assembleDebug --no-daemon -PverName="$(node -p "require('../desktop/package.json').version")" # prawdziwy numer: starszy wywołałby pytanie o nową wersję
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg >/dev/null
