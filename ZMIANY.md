@@ -1,3 +1,3 @@
-W ustawieniach jest przycisk „Jak to działa”: krótka, animowana instrukcja programu w Twoim języku (potrzebny jest internet).
+Na komputerze prawy przycisk myszy w polach tekstowych otwiera menu „Wytnij, Kopiuj, Wklej, Zaznacz wszystko”, więc tekst można wkleić myszą.
 
-Settings now have a “How it works” button: a short animated guide in your language (internet required).
+On computers, right-clicking a text field opens a “Cut, Copy, Paste, Select all” menu, so text can be pasted with the mouse.

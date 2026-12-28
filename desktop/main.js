@@ -3,6 +3,7 @@
    Proces główny trzyma połączenie z telefonem (link.js), dysk (drive.js), kamerę (PakerCam.exe) i odsłuch w przeglądarce (listen.js).
    Okno (app/) pokazuje stan i przetwarza dźwięk. */
 const { app, BrowserWindow, ipcMain, Menu, shell, session, desktopCapturer, safeStorage, Tray, nativeImage, clipboard, screen } = require('electron');
+require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process');
 const saveDir = require('./paker-folder')('Telefon', 'Phone');
 const { Peer, pair, discover, Usb, probe, nets } = require('./link.js');
