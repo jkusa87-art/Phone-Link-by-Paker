@@ -10,7 +10,7 @@ const { Peer, pair, discover, Usb, probe, nets } = require('./link.js');
 const { Drive, winfsp } = require('./drive.js');
 const { jpegsToPdf } = require('./pdf.js'), { KEYS, lines, touch, pad, padLine, padKeys, PAD0 } = require('./keys.js');
 const { ScreenLink, run: helper } = require('./screen.js');
-const { Listen } = require('./listen.js');
+const { Listen } = require('./listen.js'), { Mirror } = require('./mirror.js');
 const isWin = process.platform === 'win32';
 const vendor = (...p) => path.join(app.isPackaged ? process.resourcesPath : path.join(__dirname, 'vendor'), ...p);
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -21,14 +21,14 @@ const send = (ch, ...a) => { if (win && !win.isDestroyed()) win.webContents.send
 
 /* ---- pamięć programu: sparowane telefony (klucz zaszyfrowany kontem Windows) i ustawienia ---- */
 const file = () => path.join(app.getPath('userData'), 'phones.json');
-let mem = { phones: [], letter: '', cam: { facing: 'back', size: '1280x720', turn: 0, mirror: false }, last: '', ctl: false, clip: false, typeCodes: false, screen: { mode: 'second', size: 720, touch: true }, game: false, gameMode: 'xbox' };
-function load() { try { const o = JSON.parse(fs.readFileSync(file(), 'utf8')); mem = { ...mem, ...o, cam: { ...mem.cam, ...(o.cam || {}) }, screen: { ...mem.screen, ...(o.screen || {}) }, phones: Array.isArray(o.phones) ? o.phones : [] }; } catch { /* pierwsze uruchomienie */ } }
+let mem = { phones: [], letter: '', cam: { facing: 'back', size: '1280x720', turn: 0, mirror: false }, last: '', ctl: false, clip: false, typeCodes: false, screen: { mode: 'second', size: 720, touch: true }, game: false, gameMode: 'xbox', mirror: { sound: true, dark: false, fast: false, wifi: null } };
+function load() { try { const o = JSON.parse(fs.readFileSync(file(), 'utf8')); mem = { ...mem, ...o, cam: { ...mem.cam, ...(o.cam || {}) }, screen: { ...mem.screen, ...(o.screen || {}) }, mirror: { ...mem.mirror, ...(o.mirror || {}) }, phones: Array.isArray(o.phones) ? o.phones : [] }; } catch { /* pierwsze uruchomienie */ } }
 function save() { try { fs.mkdirSync(path.dirname(file()), { recursive: true }); fs.writeFileSync(file() + '.tmp', JSON.stringify(mem)); fs.renameSync(file() + '.tmp', file()); } catch (e) { console.error(e); } }
 const lock = (t) => (safeStorage.isEncryptionAvailable() ? 'e:' + safeStorage.encryptString(t).toString('base64') : 'p:' + t);
 const unlock = (t) => { try { return t.startsWith('e:') ? safeStorage.decryptString(Buffer.from(t.slice(2), 'base64')) : t.slice(2); } catch { return ''; } };
 
 /* ---- stan ---- */
-const usb = new Usb(isWin ? vendor('adb', 'paker-adb.exe') : 'adb');
+const usb = new Usb((process.env.PAKER_TEST && process.env.PAKER_TEST_ADB) || (isWin ? vendor('adb', 'paker-adb.exe') : 'adb'));
 let peer = null, phone = null, info = null, misses = 0, found = [], usbState = 'none', phase = 'search', pairing = null, err = '';
 const want = { cam: false, mic: false, spk: false }, busy = { cam: null, mic: null, spk: null }, live = { cam: false, mic: false, spk: false }, why = {};
 let camExe = null, camReady = false, camErr = '', lastFrame = null, browser = null, listeners = 0, mute = false;
@@ -40,7 +40,7 @@ function state() {
     win: isWin, phase, err, usbState, found: found.map((f) => ({ id: f.id, name: f.name, host: f.host, usb: !!f.usb, known: known(f.id) })),
     phones: mem.phones.map((p) => ({ id: p.id, name: p.name })), phone: phone && { id: phone.id, name: phone.name, usb: !!phone.usb, host: phone.host }, info, lost: misses > 1,
     drive: { on: drive.on, letter: drive.letter, pending: drive.pending || 0, busy: driveBusy, need: isWin && !winfsp(), err: driveErr },
-    want, live, why, cam: { ...mem.cam, err: camErr, virtual: camReady }, mute, ctl: mem.ctl, clip: mem.clip, typeCodes: mem.typeCodes, keysErr, scans, screen: { ...mem.screen, on: scr.on, live: scr.live, err: scr.err, area: scr.area }, game: { on: mem.game, mode: mem.gameMode, err: padErr, ready: padReady }, drivers, installing, driverErr, old2: !!(info && info.screen === undefined), old: !!(info && info.ctl === undefined), listen: browser && { ...browser, url: `http://${lanIp()}:${browser.port}/${browser.key}/`, count: listeners },
+    want, live, why, cam: { ...mem.cam, err: camErr, virtual: camReady }, mute, ctl: mem.ctl, clip: mem.clip, typeCodes: mem.typeCodes, keysErr, scans, screen: { ...mem.screen, on: scr.on, live: scr.live, err: scr.err, area: scr.area }, game: { on: mem.game, mode: mem.gameMode, err: padErr, ready: padReady }, drivers, installing, driverErr, mirror: { ...mir.state(), opts: { sound: mem.mirror.sound, dark: mem.mirror.dark, fast: mem.mirror.fast } }, old2: !!(info && info.screen === undefined), old: !!(info && info.ctl === undefined), listen: browser && { ...browser, url: `http://${lanIp()}:${browser.port}/${browser.key}/`, count: listeners },
   };
 }
 let pushT = null; const push = () => { if (!pushT) pushT = setTimeout(() => { pushT = null; send('state', state()); }, 30); };
@@ -59,6 +59,12 @@ async function castSource() {
   for (let i = 0; i < 12 && scr.on; i++) { const l = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } }), s = l.find((x) => x.display_id === id()); if (s) return s; await new Promise((r) => setTimeout(r, 250)); } return null;
 }
 async function driverState() { if (!isWin) return; const r = await helper(scrExe(), ['status']), m = /screen (\d+) pad (\d+)/.exec(r.out); if (m) drivers = { screen: m[1] !== '0', pad: m[2] !== '0' }; push(); }
+
+/* ---- ekran telefonu na komputerze ---- */
+const mir = new Mirror({
+  exe: vendor('mirror', 'paker-scrcpy.exe'), adb: usb, opts: () => mem.mirror, save, push: () => push(), note: (n) => send('mirror', n),
+  quiet: () => want.spk, pad: () => !mem.game, // dźwięk komputera grający w telefonie wracałby w kółko, a pad z telefonu wracałby do telefonu
+});
 
 /* ---- pad do gier ---- */
 let padExe = null, padReady = false, padErr = '', padWas = PAD0;
@@ -262,7 +268,7 @@ const cmds = {
     catch (e) { console.error(e); driveErr = e.code === 'WINFSP' ? 'winfsp' : 'mount'; } finally { driveBusy = false; push(); }
   },
   openDrive: () => { if (drive.letter) shell.openPath(drive.letter + ':\\'); },
-  stream: (a) => { const k = a && a.k; if (!(k in want)) return; want[k] = !!a.on; if (a.on) begin(k); else { why[k] = ''; end(k); } push(); },
+  stream: (a) => { const k = a && a.k; if (!(k in want)) return; want[k] = !!a.on; if (a.on) begin(k); else { why[k] = ''; end(k); } if (k === 'spk' && mir.on && mem.mirror.sound) mir.again(); push(); },
   cam: (o) => {
     const c = mem.cam, was = c.size; if (['back', 'front'].includes(o.facing)) c.facing = o.facing; if (/^(640x480|1280x720|1920x1080)$/.test(o.size)) c.size = o.size;
     if (o.turn) c.turn = (c.turn + 1) & 3; if ('mirror' in o) c.mirror = !!o.mirror; save();
@@ -284,6 +290,12 @@ const cmds = {
     if (o.on === false) scr.stop(); else if (o.on === true || (again && on)) { if (on) await scr.stop(); if (m.mode === 'second' && !drivers.screen) { await driverState(); if (!drivers.screen) { scr.err = 'driver'; return push(); } } scr.start(); } else if (again) scr.err = ''; push();
   },
   game: (o) => { stopPad(); if (o.mode === 'xbox' || o.mode === 'keys') mem.gameMode = o.mode; if ('on' in o) mem.game = !!o.on; save(); startPad(); hear(); push(); },
+  mirrorScan: () => { mir.list(); },
+  mirror: async (o) => {
+    const m = mem.mirror; let again = false; for (const k of ['sound', 'dark', 'fast']) if (k in o) { again = m[k] !== !!o[k]; m[k] = !!o[k]; save(); }
+    const id = typeof o.serial === 'string' ? o.serial : ''; if (o.on === true) mir.start(id); else if (o.on === false) mir.stop(); else if (again) mir.again();
+    if (o.wifi === true) mir.wifi(id); if (o.wifi === false) mir.wifiOff(); if (o.key) mir.key(o.key); if (o.layout) mir.layout(); push();
+  },
   driver: async (k) => {
     if (installing || !['screen', 'pad'].includes(k)) return; installing = k; driverErr = ''; push();
     const r = await helper(scrExe(), ['setup', k]); installing = ''; driverErr = r.code === 10 ? k + ':refused' : r.code ? k + ':failed' : ''; if (r.code) console.log('sterownik', k, r.code, r.out); await driverState();
@@ -297,7 +309,7 @@ ipcMain.on('openUrl', (e, u) => { if (OK_URL.test(String(u))) shell.openExternal
 ipcMain.on('setLang', (e, l, t) => { if (t && typeof t === 'object') { texts = { open: String(t.open), quit: String(t.quit), title: String(t.title) }; if (win) win.setTitle(texts.title); if (tray) makeTray(); } });
 
 /* ---- okno i zasobnik ---- */
-const active = () => drive.on || want.cam || want.mic || want.spk || !!browser || scr.on || (!!peer && (mem.ctl || mem.clip || mem.game));
+const active = () => drive.on || want.cam || want.mic || want.spk || !!browser || scr.on || mir.on || (!!peer && (mem.ctl || mem.clip || mem.game));
 const showWin = () => { if (!win) return create(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); };
 function makeTray() {
   if (!tray) { tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 32, height: 32 })); tray.on('click', showWin); }
@@ -318,8 +330,8 @@ app.on('window-all-closed', () => app.quit());
 let ended = false;
 app.on('before-quit', (e) => {
   if (ended) return; e.preventDefault(); if (quitting) return; quitting = true;
-  for (const k of ['cam', 'mic', 'spk']) { want[k] = false; end(k); } listen.stop(); const dark = scr.stop(); stopPad(); hear(); clearInterval(clipT); if (keysExe) keysExe.stdin.end(); if (win) win.hide();
-  Promise.race([Promise.all([drive.stop(20000), Promise.race([dark, new Promise((r) => setTimeout(r, 7000))])]), new Promise((r) => setTimeout(r, 32000))]).catch(() => {}).then(() => usb.stop()).catch(() => {}).then(() => { if (peer) peer.close(); ended = true; app.quit(); });
+  for (const k of ['cam', 'mic', 'spk']) { want[k] = false; end(k); } listen.stop(); const dark = scr.stop(), glass = mir.stop(); stopPad(); hear(); clearInterval(clipT); if (keysExe) keysExe.stdin.end(); if (win) win.hide();
+  Promise.race([Promise.all([drive.stop(20000), glass, Promise.race([dark, new Promise((r) => setTimeout(r, 7000))])]), new Promise((r) => setTimeout(r, 32000))]).catch(() => {}).then(() => usb.stop()).catch(() => {}).then(() => { if (peer) peer.close(); ended = true; app.quit(); });
 });
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null); load();

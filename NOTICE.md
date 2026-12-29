@@ -9,6 +9,9 @@
 | ViGEmBus 1.22.0 (sterownik pada, bez zmian; `resources/drivers/`) | BSD-3-Clause | https://github.com/nefarius/ViGEmBus |
 | ViGEmClient | MIT | https://github.com/nefarius/ViGEmClient |
 | Android Debug Bridge (adb) | Apache 2.0, `resources/adb/NOTICE.txt` | https://android.googlesource.com/platform/packages/modules/adb |
+| scrcpy 5.2 (okno z ekranem telefonu, bez zmian; `resources/mirror/`) | Apache 2.0 | https://github.com/Genymobile/scrcpy |
+| FFmpeg 9.1, libusb 1.0.30 (z wydania scrcpy) | LGPL 2.1+ | https://ffmpeg.org, https://libusb.info |
+| SDL 3.4.22, dav1d 1.5.5 (z wydania scrcpy) | zlib, BSD-2-Clause | https://libsdl.org, https://code.videolan.org/videolan/dav1d |
 | Electron, Chromium | MIT, BSD i inne, `LICENSES.chromium.html` | https://github.com/electron/electron |
 | QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase | MIT | http://www.d-project.com/ |
 | ZXing core | Apache 2.0 | https://github.com/zxing/zxing |

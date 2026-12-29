@@ -21,6 +21,7 @@
   var svg = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   var ICON = { drive: svg('<rect x="7" y="9" width="10" height="12" rx="2"/><path d="M9 9V3h6v6M11 5.5v1M13 5.5v1"/>'), cam: svg('<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10.5l6-3.5v10l-6-3.5z"/>'), mic: svg('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>'), spk: svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>'),
     screen: svg('<rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M6 18h6M9 14v4"/><rect x="17" y="9" width="5" height="11" rx="1.2"/>'), game: svg('<path d="M7 7h10a5 5 0 0 1 5 5.5c0 3-1 5.5-3 5.5-1.8 0-2.5-3-4-3H9c-1.5 0-2.2 3-4 3-2 0-3-2.5-3-5.5A5 5 0 0 1 7 7z"/><path d="M6 11h4M8 9v4M15 10h.01M17 12h.01"/>'),
+    phone: svg('<rect x="2" y="4" width="20" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/><rect x="9.5" y="6.5" width="5" height="8" rx="1"/>'),
     home: svg('<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18.5h2"/>'), pad: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15h18M12 15v5"/>'), keys: svg('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>'), pilot: svg('<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M10 7.5v5l4-2.5zM12 16v4M8 20h8"/>'), scan: svg('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>'), clip: svg('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>') };
   var icon = function (k) { var s = el('span', { html: ICON[k] }); return s.firstChild; };
   var size = function (n) { return new Intl.NumberFormat(lang, { maximumFractionDigits: n > 1e10 ? 0 : 1 }).format(n / 1e9) + ' GB'; };
@@ -39,13 +40,13 @@
   function render() { if (!st) return; if (PC) renderPc(); else renderPhone(); }
 
   /* ================= komputer ================= */
-  var tab = 'dev', expanded = false, addr = '', cable = '', monitor = ls('phone-monitor') === '1', torch = false;
+  var glass = false, tab = 'dev', expanded = false, addr = '', cable = '', monitor = ls('phone-monitor') === '1', torch = false;
   var cmd = function (n, a) { return PC.cmd(n, a); };
   var errText = function () { return { removed: T('Telefon usunął ten komputer z listy. Sparuj je jeszcze raz.'), changed: T('Ten telefon ma inny klucz niż przy parowaniu. Jeśli program był instalowany od nowa, sparuj je jeszcze raz.'), declined: T('Odmówiono na telefonie.'), wait: T('Telefon czeka na odpowiedź albo chwilę po odmowie. Spróbuj za kilka sekund.'), pair: T('Nie udało się połączyć z telefonem.') }[st.err] || ''; };
   function renderPc() {
     var on = st.phase === 'on' && st.phone;
-    var s = [lang, on ? 'on' : 'off', expanded, on ? [tab, st.ctl, st.clip, st.typeCodes, st.keysErr, st.old, JSON.stringify(st.scans), st.info && st.info.clip, st.want.cam, st.want.mic, st.want.spk, st.drive.on, st.drive.busy, st.drive.err, st.drive.need, st.why.cam, st.why.mic, st.why.spk, JSON.stringify([st.screen, st.game, st.drivers, st.installing, st.driverErr, st.old2]), st.cam.facing, st.cam.size, st.cam.mirror, st.cam.err, torch, st.mute, st.listen && st.listen.url, cable, monitor, st.info && [st.info.drive, st.info.cam, st.info.mic, st.info.spk, st.info.readOnly].join()].join('|') : JSON.stringify([st.found, st.phones, st.err, st.usbState, st.phase])].join('#');
-    if (s !== shape) { shape = s; var f = document.activeElement && document.activeElement.id === 'addr'; if (on) build(); else start(); if (f && refs.addr) refs.addr.focus(); }
+    var s = [lang, on ? 'on' : 'off', expanded, on ? [tab, st.ctl, st.clip, st.typeCodes, st.keysErr, st.old, JSON.stringify(st.scans), st.info && st.info.clip, st.want.cam, st.want.mic, st.want.spk, st.drive.on, st.drive.busy, st.drive.err, st.drive.need, st.why.cam, st.why.mic, st.why.spk, JSON.stringify([st.screen, st.game, st.drivers, st.installing, st.driverErr, st.old2, st.mirror]), st.cam.facing, st.cam.size, st.cam.mirror, st.cam.err, torch, st.mute, st.listen && st.listen.url, cable, monitor, st.info && [st.info.drive, st.info.cam, st.info.mic, st.info.spk, st.info.readOnly].join()].join('|') : JSON.stringify([st.found, st.phones, st.err, st.usbState, st.phase, glass, st.mirror])].join('#');
+    if (s !== shape) { shape = s; var f = document.activeElement && document.activeElement.id === 'addr'; if (on) build(); else if (glass && st.phase !== 'pair') put([head(), el('div', { class: 'bar' }, btn(T('Wstecz'), function () { glass = false; render(); }), el('b', { text: T('Ekran telefonu') })), mirrorMain()]); else start(); if (f && refs.addr) refs.addr.focus(); }
     if (on) live();
   }
   function start() {
@@ -60,12 +61,12 @@
       el('div', { class: 'side' }, e && el('div', { class: 'warnb', role: 'alert', text: e }), usb && el('div', { class: 'warnb', text: usb }),
         l.length ? el('div', { class: 'card' }, el('ul', { class: 'list' }, rows), l.length > 3 && el('button', { type: 'button', class: 'more', text: expanded ? T('Pokaż mniej') : T('Pokaż więcej'), on: { click: function () { expanded = !expanded; render(); } } })) : null,
         el('div', { class: 'card' }, el('ol', { class: 'steps' }, [T('Zainstaluj ten program na telefonie z Androidem: przez Menedżera Paker albo ze strony pakersoft.com.'), T('Otwórz go i włącz „Udostępniaj telefon”.'), T('Połącz telefon z tą samą siecią Wi-Fi co komputer albo podłącz kabel USB.')].map(function (t) { return el('li', { text: t }); })),
-          el('div', { class: 'row' }, refs.addr, btn(T('Połącz z adresem'), byAddr))))))]);
+          el('div', { class: 'row' }, refs.addr, btn(T('Połącz z adresem'), byAddr)), el('div', { class: 'row' }, btn(T('Ekran telefonu na komputerze'), function () { glass = true; cmd('mirrorScan'); render(); }, st.mirror.on ? 'on' : ''))))))]);
   }
   function byAddr() { cmd('address', addr).then(function (r) { if (r === 'bad') toast(T('Wpisz adres z ekranu telefonu, np. 192.168.1.20.')); if (r === 'none') toast(T('Pod tym adresem nie ma telefonu z tym programem.')); }); }
   function card(k, title, on, f, kids, dis) { return el('section', { class: 'card' + (on ? ' act' : '') }, el('div', { class: 'ch' }, icon(k), el('b', { text: title }), sw(on, f, title, dis)), kids); }
   function off(k) { return st.info && st.info[k] === false ? el('p', { class: 'warnb', text: T('Ta funkcja jest wyłączona na telefonie. Włącz ją w programie na telefonie.') }) : st.why[k] === 'error' ? el('p', { class: 'warnb', text: T('Telefon nie mógł tego uruchomić. Sprawdź zgody na telefonie i czy nie używa tego inna aplikacja.') }) : null; }
-  function tabsPc() { var t = function (k, n) { return el('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), class: 'tab' + (tab === k ? ' on' : ''), text: n, on: { click: function () { tab = k; expanded = false; render(); } } }); }; return el('div', { class: 'tabs', role: 'tablist' }, t('dev', T('Sprzęt')), t('ctl', T('Sterowanie, schowek, skaner')), t('scr', T('Ekran i pad'))); }
+  function tabsPc() { var t = function (k, n) { return el('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), class: 'tab' + (tab === k ? ' on' : ''), text: n, on: { click: function () { tab = k; expanded = false; if (k === 'mir') cmd('mirrorScan'); render(); } } }); }; return el('div', { class: 'tabs', role: 'tablist' }, t('dev', T('Sprzęt')), t('ctl', T('Sterowanie, schowek, skaner')), t('scr', T('Ekran i pad')), t('mir', T('Ekran telefonu'))); }
   function buildCtl(bar) {
     var old = st.old && el('p', { class: 'warnb', text: T('Zaktualizuj program na telefonie do wersji 0.10.0 lub nowszej.') });
     var ctl = card('pad', T('Sterowanie z telefonu'), st.ctl, function (v) { cmd('ctl', v); }, [el('p', { text: T('Telefon jako gładzik, klawiatura i pilot do prezentacji. Zakładki są w programie na telefonie.') }), old, st.keysErr && el('p', { class: 'warnb', text: T('Brakuje składnika sterowania. Zainstaluj program jeszcze raz.') }), el('p', { class: 'note', text: T('Okna uruchomione jako administrator i pytania systemu o zgodę trzeba potwierdzić na komputerze.') })]);
@@ -99,11 +100,32 @@
       g.mode === 'keys' && el('p', { class: 'note', text: T('Krzyżak: strzałki. Lewa gałka: WSAD. A: spacja, B: Esc, X: Ctrl, Y: Shift, Start: Enter, LT i RT: przyciski myszy.') })]);
     put([head(), bar, tabsPc(), el('main', { class: 'cards' }, el('div', { class: 'col' }, a), el('div', { class: 'col' }, b))]);
   }
+  /* ekran telefonu na komputerze (desktop/mirror.js) */
+  var pickDev = '';
+  function mirrorMain() {
+    var m = st.mirror, o = m.opts, d = m.devs, cur = d.filter(function (x) { return x.serial === (m.on ? m.serial : pickDev); })[0] || d.filter(function (x) { return x.state === 'ok'; })[0] || d[0], ready = cur && cur.state === 'ok', wifi = d.some(function (x) { return x.wifi; }), usb = cur && ready && !cur.wifi;
+    var go = function (a) { a.serial = cur ? cur.serial : ''; cmd('mirror', a); }, opt = function (k, text) { return el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: o[k], on: { change: function () { var a = {}; a[k] = this.checked; cmd('mirror', a); } } }), el('span', { text: text })); };
+    var err = { missing: T('Brakuje składnika ekranu. Zainstaluj program jeszcze raz.'), none: T('Nie widzę telefonu. Podłącz go kablem USB i włącz debugowanie USB.'), ask: T('Odblokuj telefon i zezwól na debugowanie USB.'), lost: T('Telefon został odłączony.'), show: T('Nie udało się pokazać ekranu telefonu. Odblokuj telefon i spróbuj jeszcze raz.'), wifi: T('Nie udało się połączyć przez Wi-Fi. Podłącz telefon kablem i spróbuj jeszcze raz.') }[m.err];
+    var hint = err ? '' : !d.length ? T('Nie widzę telefonu. Podłącz go kablem USB i włącz debugowanie USB.') : !ready && !m.on ? T('Odblokuj telefon i zezwól na debugowanie USB.') : '';
+    var a = card('phone', T('Ekran telefonu na komputerze'), m.on, function (v) { go({ on: v }); }, [el('p', { text: T('Telefon w oknie na komputerze: klikasz myszą i piszesz na klawiaturze.') }),
+      err && el('p', { class: 'warnb', role: 'alert', text: err }), hint && el('p', { class: 'warnb', text: hint }), m.warn === 'input' && el('p', { class: 'warnb', role: 'alert', text: T('Telefon nie przyjmuje kliknięć. W Opcjach programisty włącz „Debugowanie USB (ustawienia zabezpieczeń)” i uruchom telefon ponownie.') }),
+      m.busy === 'wifi' ? el('p', { class: 'note', text: T('Łączę przez Wi-Fi…') }) : m.on && !m.live && el('p', { class: 'note', text: T('Otwieram ekran telefonu…') }),
+      !m.on && d.length > 1 && el('div', { class: 'row' }, pick(T('Wybierz telefon'), cur.serial, d.map(function (x) { return [x.serial, x.name + ' · ' + (x.wifi ? 'Wi-Fi' : 'USB')]; }), function (v) { pickDev = v; render(); })),
+      m.live && el('div', { class: 'row' }, btn(T('Wstecz'), function () { cmd('mirror', { key: 'back' }); }), btn(T('Ekran główny'), function () { cmd('mirror', { key: 'home' }); }), btn(T('Ostatnie aplikacje'), function () { cmd('mirror', { key: 'recent' }); }), btn(T('Układ klawiatury'), function () { cmd('mirror', { layout: true }); })),
+      opt('sound', T('Dźwięk telefonu na komputerze (od Androida 11)')), o.sound && st.want.spk && el('p', { class: 'note', text: T('Dźwięk zostaje w telefonie, bo włączony jest „Głośnik”.') }), opt('dark', T('Wygaś ekran telefonu')), opt('fast', T('Szybsze działanie, gorszy obraz (słabszy komputer lub Wi-Fi)')),
+      el('div', { class: 'row' }, usb && !m.busy && btn(T('Przełącz na Wi-Fi'), function () { go({ wifi: true }); }), !d.length && m.wifi && !m.busy && btn(T('Połącz przez Wi-Fi') + ': ' + m.wifi, function () { go({ wifi: true }); }), wifi && !m.busy && btn(T('Wyłącz połączenie Wi-Fi'), function () { cmd('mirror', { wifi: false }); })),
+      wifi && el('p', { class: 'note', text: T('Możesz odłączyć kabel. Połączenie Wi-Fi działa do ponownego uruchomienia telefonu.') }),
+      el('p', { class: 'note', text: T('Prawy przycisk myszy to „wstecz”, środkowy to ekran główny, F11 to pełny ekran. Pliki przeciągnij do okna.') })], !!m.busy);
+    var b = el('section', { class: 'card' }, el('div', { class: 'ch' }, icon('home'), el('b', { text: T('Pierwsze uruchomienie') })), el('ol', { class: 'steps' }, [T('Na telefonie otwórz Ustawienia, Informacje o telefonie i stuknij 7 razy „Numer kompilacji”.'), T('W Opcjach programisty włącz „Debugowanie USB”.'), T('Podłącz kabel USB i zezwól na telefonie temu komputerowi.')].map(function (t) { return el('li', { text: t }); })),
+      el('p', { class: 'note', text: T('Xiaomi, Redmi i POCO: włącz też „Debugowanie USB (ustawienia zabezpieczeń)”.') }), el('p', { class: 'warnb', text: T('Debugowanie USB daje komputerowi pełny dostęp do telefonu. Zezwalaj tylko na swoim komputerze, nigdy na czyjąś prośbę przez telefon. Gdy skończysz, wyłącz je.') }), el('p', { class: 'note', text: T('Banki i filmy z ochroną mogą pokazywać czarny obraz.') }));
+    return el('main', { class: 'cards' }, el('div', { class: 'col' }, a), el('div', { class: 'col' }, b));
+  }
+  setInterval(function () { if (PC && st && (tab === 'mir' && st.phase === 'on' || glass && st.phase !== 'on')) cmd('mirrorScan'); }, 2000);
   function build() {
     refs = {}; var c = st.cam, d = st.drive;
     refs.dot = el('span', { class: 'dot' }); refs.name = el('b'); refs.how = el('span', { class: 'muted' });
     var bar = el('div', { class: 'bar' }, refs.dot, refs.name, refs.how, el('span', { class: 'sp' }), btn(T('Usuń telefon'), function () { dialog([el('h3', { text: T('Usunąć ten telefon?') }), el('p', { text: T('Żeby połączyć się znowu, trzeba będzie sparować go od nowa.') }), el('div', { class: 'two' }, btn(T('Anuluj'), close), btn(T('Usuń telefon'), function () { close(); cmd('forget', st.phone.id); }, 'danger'))]); }), btn(T('Rozłącz'), function () { cmd('disconnect'); }));
-    if (tab === 'ctl') return buildCtl(bar); if (tab === 'scr') return buildScr(bar);
+    if (tab === 'ctl') return buildCtl(bar); if (tab === 'scr') return buildScr(bar); if (tab === 'mir') return put([head(), bar, tabsPc(), mirrorMain()]);
     refs.dtext = el('p', { class: 'note' });
     var derr = { winfsp: T('Brakuje składnika WinFsp. Zainstaluj program jeszcze raz.'), mount: T('Nie udało się podłączyć dysku. Spróbuj jeszcze raz.'), pending: T('Część plików nie zdążyła się zapisać. Zostaną wysłane, gdy włączysz pendrive ponownie.') }[d.err || (d.need ? 'winfsp' : '')];
     var drive = card('drive', T('Pendrive'), d.on || d.busy, function (v) { cmd('drive', v); }, [el('p', { text: T('Pamięć telefonu i karta SD jako dysk w Eksploratorze plików.') }), refs.dtext, derr && el('p', { class: 'warnb', text: derr }), st.info && st.info.readOnly && el('p', { class: 'note', text: T('Telefon pozwala tylko odczytywać pliki.') }), off('drive'), d.on && el('div', { class: 'row' }, btn(T('Otwórz dysk'), function () { cmd('openDrive'); }, 'pri'))], d.busy);
@@ -215,6 +237,7 @@
   if (PC) {
     PC.onState(function (s) { var was = st && st.want.spk; st = s; render(); if (was !== s.want.spk) micOut(); if (!(s.phase === 'on')) { micOut(); capture(); } });
     PC.onCode(function (c) { if (!c) { if (modal && modal.pair) { modal.done = null; close(); } return; } codeDialog(T('Łączenie z „{n}”').replace('{n}', c.name), c.code, T('Czy na telefonie widać te same cyfry? Potwierdź na obu urządzeniach.'), function (ok) { cmd('pairAnswer', ok); if (ok) toast(T('Teraz potwierdź na telefonie.')); }); modal.pair = true; });
+    PC.onMirror(function (n) { toast((!n.ok ? T('Telefon nie przyjął pliku: {n}') : n.app ? T('Zainstalowano w telefonie: {n}') : T('Plik jest w telefonie, w folderze Pobrane/Paker/Telefon: {n}')).replace('{n}', function () { return n.n; })); });
     PC.onCam(onCam); PC.onMic(onMic); cmd('state').then(function (s) { st = s; render(); devices(); }); setInterval(devices, 5000); navigator.mediaDevices.addEventListener('devicechange', devices);
   } else if (PH) { st = JSON.parse(PH.state()); render(); intro(); }
 })();

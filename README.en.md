@@ -16,7 +16,7 @@
 
 **Your phone replaces a USB drive, webcam and mic (test version).**
 
-Test version. Phone storage as a drive in Windows, the camera as a webcam, plus microphone and speaker. Over Wi-Fi in the same network or a USB cable, no cloud and no account. Install it on the computer and on the phone. Also a touchpad, keyboard, presentation remote, shared clipboard and a document and code scanner. The phone can also be a second monitor and a gamepad.
+Test version. Phone storage as a drive in Windows, the camera as a webcam, plus microphone and speaker. Over Wi-Fi in the same network or a USB cable, no cloud and no account. Install it on the computer and on the phone. Also a touchpad, keyboard, presentation remote, shared clipboard and a document and code scanner. The phone can also be a second monitor and a gamepad. You can also open the phone screen in a window on the computer and control it with mouse and keyboard.
 
 ## 📥 Download
 
@@ -82,6 +82,7 @@ Your Android phone replaces a USB drive, webcam, microphone and speaker for a Wi
 | Speaker | computer sound on the phone, or in a browser on other devices |
 | Touchpad, keyboard, remote | mouse, typing and shortcuts from the phone, slides (also with the volume buttons), timer, volume and playback |
 | Second monitor | the phone as an extra monitor or a copy of the screen; touch controls the mouse |
+| Phone screen on the computer | the phone’s picture and sound in a window; mouse clicks, keyboard typing, dragging files, also over Wi-Fi |
 | Gamepad | the phone as an Xbox 360 gamepad, or a gamepad that acts as a keyboard |
 | Shared clipboard | copy text on one device, paste it on the other |
 | Scanner | documents as PDF (straightened, shadows removed) and QR/barcodes sent to the computer |
@@ -92,6 +93,14 @@ Your Android phone replaces a USB drive, webcam, microphone and speaker for a Wi
 3. On the computer choose the phone and compare the 6 digits on both screens.
 
 USB cable: turn on USB debugging in the phone’s Developer options, or USB tethering.
+
+## Phone screen on the computer
+Find it in the “Phone screen” tab or on the program’s start screen. It does not need the Paker app on the phone, only USB debugging.
+- The right mouse button is Back, the middle one is Home, Ctrl with the left button is a two-finger zoom, F11 is full screen.
+- “Switch to Wi-Fi” lets you unplug the cable. It works until the phone restarts; “Turn off the Wi-Fi connection” ends it earlier.
+- Sound on the computer needs Android 11 or later. On Xiaomi, Redmi and POCO phones clicking also needs “USB debugging (Security settings)”.
+- If letters do not match, click “Keyboard layout” and choose your layout on the phone.
+- USB debugging gives the computer full access to the phone. Allow only your own computer and turn it off when you finish.
 
 ## Security
 - The phone and the computer talk directly over TLS. During pairing the computer remembers the phone’s certificate fingerprint and refuses any other.
@@ -107,6 +116,7 @@ The second monitor and the Xbox gamepad need drivers. They are installed only af
 - Gamepad: ViGEmBus, signed by Microsoft; its author ended development in 2023.
 
 ## Limits
+- Banking apps and protected films may be black in the phone screen window.
 - Video from services with picture protection may appear black on the phone.
 - Some online games with anti-cheat reject virtual gamepads.
 - The phone cannot control windows running as administrator or the Windows permission prompt.

@@ -138,6 +138,7 @@ Section "Program" SecMain
   Sleep 1500
   nsExec::Exec 'taskkill /im "${EXE}" /f'
   nsExec::Exec 'taskkill /im "paker-rclone.exe" /f'
+  nsExec::Exec 'taskkill /im "paker-scrcpy.exe" /f'
   nsExec::Exec 'taskkill /im "paker-adb.exe" /f'
   nsExec::Exec 'taskkill /im "PakerCam.exe" /f'
   nsExec::Exec 'taskkill /im "PakerKeys.exe" /f'
@@ -217,6 +218,7 @@ Section "Uninstall"
   Sleep 1500
   nsExec::Exec 'taskkill /im "${EXE}" /f'
   nsExec::Exec 'taskkill /im "paker-rclone.exe" /f'
+  nsExec::Exec 'taskkill /im "paker-scrcpy.exe" /f'
   nsExec::Exec 'taskkill /im "paker-adb.exe" /f'
   nsExec::Exec 'taskkill /im "PakerCam.exe" /f'
   nsExec::Exec 'taskkill /im "PakerKeys.exe" /f'

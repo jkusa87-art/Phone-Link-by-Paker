@@ -98,7 +98,7 @@ class Usb {
     for (const s of [...this.map.keys()]) if (!l.some((x) => x[0] === s && x[1] === 'device')) this.map.delete(s);
     for (const [serial, st] of l) {
       if (st !== 'device') { if (state === 'none') state = 'unauthorized'; continue; }
-      if (/^emulator-|:\d+$/.test(serial) && !process.env.PAKER_TEST) continue;
+      if (/^emulator-|:\d+$|\._adb/.test(serial) && !process.env.PAKER_TEST) continue;
       try {
         let port = this.map.get(serial);
         if (!port) { port = parseInt(await this.run(['-s', serial, 'forward', 'tcp:0', 'tcp:' + PORT]), 10); if (!port) continue; this.map.set(serial, port); }

@@ -28,3 +28,10 @@ Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*, HK
 foreach ($f in "$d\screen\MttVDD.cat", "$d\screen\MttVDD.dll", "$d\pad\ViGEmBus.cat", "$d\pad\ViGEmBus.sys") { $s = Get-AuthenticodeSignature $f; Write-Host "$f $($s.Status) $($s.SignerCertificate.Subject)"; if ($s.Status -ne 'Valid') { throw "podpis: $f" } }
 if ((Get-AuthenticodeSignature "$d\pad\ViGEmBus.sys").SignerCertificate.Subject -notmatch 'Microsoft Windows Hardware Compatibility') { throw 'ViGEmBus: wydawca' }
 Copy-Item "$PSScriptRoot\licencje\*" $d
+
+# ekran telefonu na komputerze: scrcpy (Apache 2.0) z oficjalnego wydania, bez zmian; nazwa pliku jest nasza, żeby nie ruszać scrcpy użytkownika. adb mamy już wyżej
+$sv = '5.2'; Get-Part "https://github.com/Genymobile/scrcpy/releases/download/v$sv/scrcpy-win64-v$sv.zip" 'scrcpy.zip' 'f5f70ed1f7fa09577f1b6d79743623bfd52f325c5e4d3c37eec6771d8234e0fa'
+Expand-Archive "$t\scrcpy.zip" $t -Force; $s = "$t\scrcpy-win64-v$sv"; $m = "$v\mirror"; New-Item -ItemType Directory -Force "$m\licencje" | Out-Null
+Copy-Item "$s\scrcpy.exe" "$m\paker-scrcpy.exe"; Copy-Item "$s\scrcpy-server", "$s\disconnected.png", "$s\SDL3.dll", "$s\libusb-1.0.dll", "$s\avcodec-*.dll", "$s\avformat-*.dll", "$s\avutil-*.dll", "$s\swresample-*.dll" $m
+Copy-Item "$PSScriptRoot\..\icon.png" "$m\scrcpy.png"; Copy-Item "$PSScriptRoot\licencje-mirror\*" "$m\licencje"
+if (-not ((& "$m\paker-scrcpy.exe" --version) -match "scrcpy $sv")) { throw 'scrcpy' }

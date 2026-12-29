@@ -16,7 +16,7 @@
 
 **Telefon zastąpi pendrive, kamerę i mikrofon (wersja testowa).**
 
-Wersja testowa. Pamięć telefonu jako dysk w Windows, aparat jako kamera internetowa, a do tego mikrofon i głośnik. Przez Wi-Fi w tej samej sieci albo kabel USB, bez chmury i konta. Zainstaluj na komputerze i na telefonie. Do tego gładzik, klawiatura, pilot do prezentacji, wspólny schowek i skaner dokumentów oraz kodów. Telefon może też być drugim monitorem i padem do gier.
+Wersja testowa. Pamięć telefonu jako dysk w Windows, aparat jako kamera internetowa, a do tego mikrofon i głośnik. Przez Wi-Fi w tej samej sieci albo kabel USB, bez chmury i konta. Zainstaluj na komputerze i na telefonie. Do tego gładzik, klawiatura, pilot do prezentacji, wspólny schowek i skaner dokumentów oraz kodów. Telefon może też być drugim monitorem i padem do gier. Ekran telefonu otworzysz też w oknie na komputerze i obsłużysz go myszą i klawiaturą.
 
 ## 📥 Pobierz
 
@@ -82,6 +82,7 @@ Telefon z Androidem zastąpi pendrive, kamerę, mikrofon i głośnik komputera z
 | Głośnik | dźwięk komputera w telefonie albo w przeglądarce na innych urządzeniach |
 | Gładzik, klawiatura, pilot | mysz, pisanie i skróty z telefonu, zmiana slajdów (także przyciskami głośności), stoper, głośność i odtwarzanie |
 | Drugi monitor | telefon jako dodatkowy monitor albo kopia ekranu; dotyk steruje myszą |
+| Ekran telefonu na komputerze | obraz i dźwięk telefonu w oknie; klikanie myszą, pisanie na klawiaturze, przeciąganie plików, także przez Wi-Fi |
 | Pad do gier | telefon jako pad Xbox 360 albo pad udający klawiaturę |
 | Wspólny schowek | tekst skopiowany na jednym urządzeniu wklejasz na drugim |
 | Skaner | dokumenty jako PDF (prostowanie, usuwanie cieni) i kody QR/kreskowe na komputer |
@@ -92,6 +93,14 @@ Telefon z Androidem zastąpi pendrive, kamerę, mikrofon i głośnik komputera z
 3. Na komputerze wybierz telefon i porównaj 6 cyfr na obu ekranach.
 
 Kabel USB: włącz w telefonie debugowanie USB (Opcje programisty) albo tethering USB.
+
+## Ekran telefonu na komputerze
+Tę funkcję znajdziesz w zakładce „Ekran telefonu” albo na ekranie startowym programu. Aplikacja Paker na telefonie nie jest do niej potrzebna, wystarczy debugowanie USB.
+- Prawy przycisk myszy to „wstecz”, środkowy to ekran główny, Ctrl z lewym przyciskiem to przybliżanie dwoma palcami, F11 to pełny ekran.
+- „Przełącz na Wi-Fi” pozwala odłączyć kabel. Działa do ponownego uruchomienia telefonu, a „Wyłącz połączenie Wi-Fi” kończy je wcześniej.
+- Dźwięk na komputerze wymaga Androida 11 lub nowszego. Na telefonach Xiaomi, Redmi i POCO klikanie wymaga też opcji „Debugowanie USB (ustawienia zabezpieczeń)”.
+- Gdy litery się nie zgadzają, kliknij „Układ klawiatury” i wybierz w telefonie polski układ.
+- Debugowanie USB daje komputerowi pełny dostęp do telefonu. Zezwalaj tylko na swoim komputerze i wyłącz je, gdy skończysz.
 
 ## Bezpieczeństwo
 - Telefon i komputer rozmawiają wprost ze sobą, szyfrowanym połączeniem TLS. Przy parowaniu komputer zapamiętuje odcisk certyfikatu telefonu i nie łączy się z żadnym innym.
@@ -108,6 +117,7 @@ Drugi monitor i pad Xbox potrzebują sterowników. Program instaluje je dopiero 
 
 ## Ograniczenia
 - Filmy z serwisów z ochroną obrazu mogą być na telefonie czarne.
+- W oknie z ekranem telefonu aplikacje bankowe i chronione filmy mogą być czarne.
 - Niektóre gry sieciowe z ochroną przed oszustami nie przyjmują wirtualnych padów.
 - Telefon nie steruje oknami uruchomionymi jako administrator ani oknem zgody systemu Windows.
 - Android pozwala czytać schowek tylko wtedy, gdy program jest otwarty na telefonie.
