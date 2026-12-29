@@ -1,10 +1,11 @@
 'use strict';
 /* Prawdziwa aplikacja na emulatorze Androida + link.js z programu na komputer. */
 const cp = require('child_process'), fs = require('fs'), assert = require('assert'), crypto = require('crypto'); const { Peer, pair } = require('../desktop/link.js');
-const PKG = 'io.github.jkusa87art.phonelink', adb = (...a) => cp.execFileSync('adb', a, { maxBuffer: 1 << 27 }), sh = (s) => adb('shell', s).toString(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const PKG = 'io.github.jkusa87art.phonelink', adb = (...a) => cp.execFileSync('adb', a, { maxBuffer: 1 << 27, timeout: a[0] === 'install' ? 180000 : 45000 }), sh = (s) => adb('shell', s).toString(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (w, f, ms = 30000) => { const e = Date.now() + ms; let v; while (Date.now() < e) { try { v = await f(); if (v) return v; } catch (x) { v = x; } await sleep(300); } throw new Error('nie doczekałem: ' + w + ' ' + v); };
 const pic = (n) => { fs.mkdirSync('shots', { recursive: true }); fs.writeFileSync(`shots/android-${n}.png`, adb('exec-out', 'screencap', '-p')); };
 let n = 0; const ok = (s) => { n++; console.log('ok  ' + s); };
+setTimeout(() => { console.log('::error::test stoi od 12 minut, ostatnie w porządku: ' + n); process.exit(1); }, 720000);
 (async () => {
   adb('install', '-r', process.argv[2]); for (const p of ['CAMERA', 'RECORD_AUDIO', 'POST_NOTIFICATIONS']) sh(`pm grant ${PKG} android.permission.${p}`); sh('settings put secure immersive_mode_confirmations confirmed'); sh(`appops set ${PKG} MANAGE_EXTERNAL_STORAGE allow`);
   sh(`am start -W -n ${PKG}/.MainActivity`); const pid = await until('proces', () => sh(`pidof ${PKG}`).trim()); adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
