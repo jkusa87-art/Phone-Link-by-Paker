@@ -106,6 +106,7 @@ Tę funkcję znajdziesz w zakładce „Ekran telefonu” albo na ekranie startow
 ## Powiadomienia z telefonu
 Włącz „Powiadomienia” w programie na telefonie (Android zapyta o zgodę) i w zakładce „Powiadomienia” na komputerze. Program na telefonie musi być w wersji 0.13.0 lub nowszej.
 - Wiadomości z kodami i cała treść z aplikacji bankowych zostają w telefonie. Komputer dostaje wtedy tylko nazwę aplikacji i ewentualnie nadawcę. Rozpoznawanie kodów jest automatyczne, więc nietypowy kod może przejść. Pokazywanie kodów włączysz na telefonie.
+- Od Androida 15 część kodów ukrywa sam system, także po włączeniu ich pokazywania. Zamiast treści widać wtedy komunikat Androida, a kod zobaczysz tylko na telefonie.
 - Aplikacje wybierasz na telefonie przyciskiem „Wybierz aplikacje” albo na komputerze przyciskiem „Nie pokazuj z tej aplikacji”.
 - Ciche powiadomienia i te z trybu „Nie przeszkadzać” zostają w telefonie.
 - Okienka w rogu są niewidoczne przy udostępnianiu ekranu i na zrzutach (Windows 10 od wersji 2004). Lista w oknie programu jest widoczna.

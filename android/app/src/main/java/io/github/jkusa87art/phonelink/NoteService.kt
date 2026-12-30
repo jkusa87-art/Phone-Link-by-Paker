@@ -98,7 +98,7 @@ class NoteService : NotificationListenerService() {
         fun state(c: Context): JSONObject {
             val a = read(c, "note-apps"); val m = read(c, "note-mute"); val l = ArrayList<JSONObject>()
             a.keys().forEach { l.add(JSONObject().put("p", it).put("n", a.optString(it)).put("on", !m.has(it))) }
-            return JSONObject().put("codes", codes(c)).put("apps", JSONArray(l.sortedBy { it.optString("n").lowercase() }))
+            return JSONObject().put("codes", codes(c)).put("sys", Build.VERSION.SDK_INT >= 35 /* od Androida 15 kody jednorazowe ukrywa sam system */).put("apps", JSONArray(l.sortedBy { it.optString("n").lowercase() }))
         }
     }
 }

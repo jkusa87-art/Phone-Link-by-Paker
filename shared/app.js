@@ -233,8 +233,8 @@
   function noteOpts() {
     return el('div', { class: 'feat opts' }, el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: st.notes.codes, on: { change: function () {
       if (!this.checked) return call('noteCodes', 0); this.checked = false;
-      dialog([el('h3', { text: T('Pokazywać kody na komputerze?') }), el('p', { text: T('Kod z SMS-a albo z banku pozwala wejść na Twoje konto. Włącz to tylko na swoim komputerze, nigdy na czyjąś prośbę przez telefon.') }), el('div', { class: 'two' }, btn(T('Włącz'), function () { close(); call('noteCodes', 1); }), btn(T('Anuluj'), close, 'pri'))]);
-    } } }), el('span', { text: T('Pokazuj też kody i treść z aplikacji bankowych') })), btn(T('Wybierz aplikacje'), function () {
+      dialog([el('h3', { text: T('Pokazywać kody na komputerze?') }), el('p', { text: T('Kod z SMS-a albo z banku pozwala wejść na Twoje konto. Włącz to tylko na swoim komputerze, nigdy na czyjąś prośbę przez telefon.') }), st.notes.sys && el('p', { class: 'note', text: T('Od Androida 15 część kodów ukrywa sam system. Zobaczysz je tylko na telefonie.') }), el('div', { class: 'two' }, btn(T('Włącz'), function () { close(); call('noteCodes', 1); }), btn(T('Anuluj'), close, 'pri'))]);
+    } } }), el('span', {}, T('Pokazuj też kody i treść z aplikacji bankowych'), st.notes.codes && st.notes.sys && el('small', { text: T('Od Androida 15 część kodów ukrywa sam system. Zobaczysz je tylko na telefonie.') }))), btn(T('Wybierz aplikacje'), function () {
       dialog([el('h3', { text: T('Wybierz aplikacje') }), el('p', { class: 'note', text: T('Lista zawiera aplikacje, które pokazały już jakieś powiadomienie.') }), el('ul', { class: 'list apps' }, st.notes.apps.map(function (a) { return el('li', {}, el('div', { class: 'nm' }, el('b', { text: a.n })), sw(a.on, function (v) { call('noteApp', (v ? 1 : 0) + ':' + a.p); }, a.n)); }))]);
     }));
   }

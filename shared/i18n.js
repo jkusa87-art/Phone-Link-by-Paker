@@ -4042,6 +4042,21 @@
 "Сведения о приложении",
 "Uygulama bilgileri",
 "应用信息"
+],
+"Od Androida 15 część kodów ukrywa sam system. Zobaczysz je tylko na telefonie.": [
+"From Android 15, the system itself hides some codes. You will see them only on the phone.",
+"Ab Android 15 blendet das System selbst manche Codes aus. Sie sehen sie nur auf dem Handy.",
+"À partir d’Android 15, le système masque lui-même certains codes. Vous ne les verrez que sur le téléphone.",
+"A partir de Android 15, el propio sistema oculta algunos códigos. Solo los verás en el móvil.",
+"Da Android 15 è il sistema stesso a nascondere alcuni codici. Li vedrai solo sul telefono.",
+"A partir do Android 15, o próprio sistema oculta alguns códigos. Só os verá no telemóvel.",
+"Vanaf Android 15 verbergt het systeem zelf sommige codes. U ziet ze alleen op de telefoon.",
+"Od Androidu 15 některé kódy skrývá sám systém. Uvidíte je jen v telefonu.",
+"Od Androidu 15 niektoré kódy skrýva sám systém. Uvidíte ich len v telefóne.",
+"Починаючи з Android 15, деякі коди приховує сама система. Ви побачите їх лише на телефоні.",
+"Начиная с Android 15 некоторые коды скрывает сама система. Вы увидите их только на телефоне.",
+"Android 15’ten itibaren bazı kodları sistemin kendisi gizler. Bunları yalnızca telefonda görürsünüz.",
+"从 Android 15 开始，部分验证码由系统自身隐藏，只能在手机上查看。"
 ]
 };
   function pick(saved, system) {
