@@ -1,23 +1,9 @@
 #!/usr/bin/env python3
-"""Ikona i animacja (5 klatek): telefon z wtyczką USB, obiektywem i falami dźwięku. Rysuje SVG, zapisuje art/ikona-N.webp i wszystkie pliki pochodne."""
-import io, subprocess
+"""Pliki ikony i animacji z pięciu gotowych klatek właściciela (art/ikona-N.webp), bez retuszu."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 R = Path(__file__).resolve().parents[1]
-def svg(waves, plug, lens):
-    w = ''.join(f'<path d="M{388+i*38} {196-i*26}a{70+i*38} {70+i*38} 0 0 1 0 {104+i*52}M{124-i*38} {196-i*26}a{70+i*38} {70+i*38} 0 0 0 0 {104+i*52}" fill="none" stroke="#f08a24" stroke-width="22" stroke-linecap="round" opacity="{1 if i < waves else .16}"/>' for i in range(2))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
-<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd9e8"/></linearGradient>
-<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5db4ff"/><stop offset="1" stop-color="#1c6fd1"/></linearGradient>
-<linearGradient id="m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fb0c6"/><stop offset=".5" stop-color="#f3f6fb"/><stop offset="1" stop-color="#8fa1b9"/></linearGradient></defs>
-{w}<g transform="translate(0 {plug})"><rect x="206" y="388" width="100" height="92" rx="8" fill="url(#m)" stroke="#5d6f89" stroke-width="8"/><rect x="226" y="424" width="20" height="24" rx="3" fill="#33425a"/><rect x="266" y="424" width="20" height="24" rx="3" fill="#33425a"/></g>
-<rect x="156" y="28" width="200" height="372" rx="36" fill="url(#a)" stroke="#33425a" stroke-width="12"/><rect x="178" y="60" width="156" height="300" rx="16" fill="url(#s)"/>
-<circle cx="256" cy="172" r="56" fill="#fff"/><circle cx="256" cy="172" r="42" fill="#14213a"/><circle cx="256" cy="172" r="{lens}" fill="#3b9eff"/><circle cx="242" cy="157" r="9" fill="#fff"/>
-<rect x="238" y="250" width="36" height="58" rx="18" fill="#fff"/><path d="M222 284a34 34 0 0 0 68 0M256 318v20" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><rect x="230" y="376" width="52" height="7" rx="3.5" fill="#33425a"/></svg>'''
-F = []
-for i, a in enumerate([(2, 0, 24), (0, -34, 18), (1, -18, 22), (2, -6, 27), (2, 0, 24)], 1):
-    png = subprocess.run(['rsvg-convert', '-w', '1024', '-h', '1024'], input=svg(*a).encode(), stdout=subprocess.PIPE, check=True).stdout
-    im = Image.open(io.BytesIO(png)).convert('RGBA').resize((512, 512), Image.LANCZOS); im.save(R / f'art/ikona-{i}.webp', lossless=True); F.append(im)
+F = [Image.open(R / f'art/ikona-{i}.webp').convert('RGBA') for i in range(1, 6)]
 at = lambda i, n: F[i].resize((n, n), Image.LANCZOS)
 def out(im, p, **k): p = R / p; p.parent.mkdir(parents=True, exist_ok=True); im.save(p, **k)
 out(at(0, 128), 'shared/icon.png'); out(F[0], 'desktop/icon.png'); out(F[0], 'art/phone-link.png')

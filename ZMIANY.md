@@ -1,9 +1,9 @@
-**Wersja testowa 0.13.1: wyjaśnienie przy kodach w powiadomieniach**
+**Wersja testowa 0.13.2: nowa ikona**
 
-- Od Androida 15 część kodów ukrywa sam system, nawet gdy włączysz ich pokazywanie na komputerze. Program na telefonie teraz o tym informuje.
+- Nowa ikona i animacja programu. Działanie bez zmian.
 
 ---
 
-**Test version 0.13.1: an explanation about codes in notifications**
+**Test version 0.13.2: new icon**
 
-- From Android 15, the system itself hides some codes, even if you turn on showing them on the computer. The program on the phone now tells you about this.
+- New app icon and animation. The app works as before.
