@@ -54,6 +54,8 @@ interface Phone {
     fun using(what: String, pc: String, on: Boolean)
     /** Komputer przysłał tekst do wspólnego schowka. */
     fun clip(text: String)
+    /** Komputer usuwa powiadomienie o danym identyfikatorze albo nie chce więcej powiadomień z danej aplikacji. */
+    fun note(dismiss: String?, mute: String?)
     /** Zeskanowana strona czekająca na odebranie; po odebraniu znika. */
     fun page(id: String): ByteArray?
     /** Komputer nasłuchuje zdarzeń (gładzik, klawiatura, skaner); opts: co ma włączone u siebie. pc = null: przestał. */
@@ -157,6 +159,7 @@ class Server(private val phone: Phone, private val identity: Identity, private v
                 while (true) { val n = q.body.read(b); if (n < 0) break; o.write(b, 0, n); if (o.size() > CLIP) throw HttpError(413) }
                 phone.clip(o.toString("UTF-8")); r.send(200, "{}")
             }
+            q.rawPath == "/note" && q.method == "POST" -> { need("note"); phone.note(q.query["dismiss"], q.query["mute"]); r.send(200, "{}") }
             q.rawPath.startsWith("/page/") -> { val b = phone.page(q.rawPath.substring(6)) ?: throw HttpError(404); r.start(200, "image/jpeg", b.size.toLong()); r.stream().write(b); r.stream().flush() }
             else -> throw HttpError(404)
         }

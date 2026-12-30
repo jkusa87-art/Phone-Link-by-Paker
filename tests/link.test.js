@@ -81,6 +81,15 @@ let n = 0; const t = async (name, f) => { await f(); n++; console.log('ok  ' + n
     assert.equal((await raw(p, 'POST', '/clip', {}, 'Zażółć\tgęślą')).s, 200); await until(/CLIP Zażółć\tgęślą/); assert.equal((await raw(p, 'POST', '/clip', {}, 'x'.repeat(600000))).s, 413); say('off clip'); await sleep(150); assert.equal((await raw(p, 'POST', '/clip', {}, 'x')).s, 423);
     assert.equal((await raw(p, 'GET', '/page/p1')).b[0], 255); assert.equal((await raw(p, 'GET', '/page/zz')).s, 404);
   });
+  await t('powiadomienia: odrzucenie, wyciszenie aplikacji, ukrywanie kodów', async () => {
+    assert.equal((await raw(p, 'POST', '/note?dismiss=ab12')).s, 200); await until(/NOTE ab12 null/); assert.equal((await raw(p, 'POST', '/note?mute=com.whatsapp')).s, 200); await until(/NOTE null com\.whatsapp/); say('off note'); await sleep(150); assert.equal((await raw(p, 'POST', '/note?dismiss=ab12')).s, 423); say('on note');
+    const is = async (sms, s, want) => { say(`secret ${sms ? 1 : 0} ${s}`); assert.equal((await until(/SECRET (true|false)/))[1], String(want), s); };
+    for (const s of ['Twój kod to 482913', 'Kod:482913', '482913: kod logowania', 'KOD BLIK 123 456', 'G-482913 is your verification code', 'HASŁO SMS: 12345678, przelew 1200,50 PLN', 'Ihr Code lautet 4829', 'Ваш код: 4829', '您的验证码是 482913', 'Hasło nr 3: A7B2C9', 'Kod 4 8 2 9 1 3', 'kod: 2024']) { await is(false, s, true); await is(true, s, true); }
+    await is(true, 'Wpisz 482913 na stronie', true);
+    for (const s of ['Cześć, będę o 18:30', 'Spotkanie 12.03.2026 w szkole', 'Zadzwoń: 501 234 567', 'Do zapłaty 1200,50 zł', 'Nowy rok 2027!']) { await is(false, s, false); await is(true, s, false); }
+    await is(false, 'Publikacja ma 4500 odsłon', false); await is(false, 'Szkoda 12000 zł', false);
+    for (const [s, want] of [['pl.pkobp.iko', true], ['pl.ing.mojeing', true], ['com.revolut.revolut', true], ['com.whatsapp', false], ['com.google.android.gm', false]]) { say('bank ' + s); assert.equal((await until(/BANK (true|false)/))[1], String(want), s); }
+  });
   await t('ekran komputera: klatki, potwierdzenia, zamknięcie na telefonie, wyłączona funkcja', async () => {
     const evs = [], e = p.request('GET', '/events?ctl=0&game=1', {}, (a) => { a.setEncoding('utf8'); let s = ''; a.on('data', (d) => { s += d; const l = s.split('\n'); s = l.pop(); evs.push(...l.filter(Boolean).map((x) => JSON.parse(x))); }); a.on('error', () => {}); }); e.on('error', () => {}); e.end(); await until(/LISTEN \S+ \S+ \{ctl=0, game=1\}/);
     const go = () => { const x = {}; x.r = p.request('POST', '/screen?w=1600&h=720&c=avc&touch=1', {}, (a) => { a.resume(); x.s = a.statusCode; }); x.r.on('error', () => {}); x.f = (k, b) => { const h = Buffer.alloc(5); h.writeUInt32BE(b.length + 1); h[4] = k; x.r.write(h); x.r.write(b); }; return x; };

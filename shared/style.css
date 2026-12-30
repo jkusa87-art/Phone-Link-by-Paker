@@ -81,3 +81,4 @@ main.phone .big{display:flex;align-items:center;gap:12px;background:var(--panel)
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* długa nazwa na telefonie w pionie: dwa wiersze zamiast ucięcia */
 @media (max-width:480px){header h1{white-space:normal!important;font-size:14px!important;line-height:1.2!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}header small{display:none}}
+.notes li{align-items:flex-start}.notes img{width:32px;height:32px;flex:none}.notes p{margin:2px 0 6px;overflow-wrap:anywhere;max-height:4.2em;overflow:auto}.feat.opts{flex-wrap:wrap;padding-left:42px}.feat.opts .chk{flex:1 1 220px}.apps{text-align:left;margin-top:8px}

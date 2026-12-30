@@ -85,6 +85,7 @@ Telefon z Androidem zastąpi pendrive, kamerę, mikrofon i głośnik komputera z
 | Ekran telefonu na komputerze | obraz i dźwięk telefonu w oknie; klikanie myszą, pisanie na klawiaturze, przeciąganie plików, także przez Wi-Fi |
 | Pad do gier | telefon jako pad Xbox 360 albo pad udający klawiaturę |
 | Wspólny schowek | tekst skopiowany na jednym urządzeniu wklejasz na drugim |
+| Powiadomienia | nowe powiadomienia z telefonu w rogu ekranu komputera i lista ostatnich; wybierasz, z których aplikacji |
 | Skaner | dokumenty jako PDF (prostowanie, usuwanie cieni) i kody QR/kreskowe na komputer |
 
 ## Jak zacząć
@@ -102,13 +103,21 @@ Tę funkcję znajdziesz w zakładce „Ekran telefonu” albo na ekranie startow
 - Gdy litery się nie zgadzają, kliknij „Układ klawiatury” i wybierz w telefonie polski układ.
 - Debugowanie USB daje komputerowi pełny dostęp do telefonu. Zezwalaj tylko na swoim komputerze i wyłącz je, gdy skończysz.
 
+## Powiadomienia z telefonu
+Włącz „Powiadomienia” w programie na telefonie (Android zapyta o zgodę) i w zakładce „Powiadomienia” na komputerze. Program na telefonie musi być w wersji 0.13.0 lub nowszej.
+- Wiadomości z kodami i cała treść z aplikacji bankowych zostają w telefonie. Komputer dostaje wtedy tylko nazwę aplikacji i ewentualnie nadawcę. Rozpoznawanie kodów jest automatyczne, więc nietypowy kod może przejść. Pokazywanie kodów włączysz na telefonie.
+- Aplikacje wybierasz na telefonie przyciskiem „Wybierz aplikacje” albo na komputerze przyciskiem „Nie pokazuj z tej aplikacji”.
+- Ciche powiadomienia i te z trybu „Nie przeszkadzać” zostają w telefonie.
+- Okienka w rogu są niewidoczne przy udostępnianiu ekranu i na zrzutach (Windows 10 od wersji 2004). Lista w oknie programu jest widoczna.
+- Gdy Android blokuje zgodę, otwórz informacje o aplikacji, stuknij ⋮ i wybierz „Zezwól na ustawienia z ograniczeniami”.
+
 ## Bezpieczeństwo
 - Telefon i komputer rozmawiają wprost ze sobą, szyfrowanym połączeniem TLS. Przy parowaniu komputer zapamiętuje odcisk certyfikatu telefonu i nie łączy się z żadnym innym.
 - Cyfry zależą od certyfikatu, który każda strona naprawdę zobaczyła, więc ktoś pośrodku da inne cyfry.
 - Każdą funkcję można wyłączyć na telefonie, a komputer usunąć z listy w każdej chwili.
 - Słuchanie w przeglądarce idzie zwykłym HTTP pod losowym adresem, więc włączaj je tylko w zaufanej sieci.
 
-- Sterowanie z telefonu, wspólny schowek i wpisywanie kodów są domyślnie wyłączone; włącza się je na komputerze. Haseł oznaczonych przez menedżery haseł schowek nie wysyła.
+- Sterowanie z telefonu, wspólny schowek, powiadomienia i wpisywanie kodów są domyślnie wyłączone; włącza się je na komputerze. Haseł oznaczonych przez menedżery haseł schowek nie wysyła.
 
 ## Sterowniki
 Drugi monitor i pad Xbox potrzebują sterowników. Program instaluje je dopiero po kliknięciu „Zainstaluj sterownik” i zgodzie w Windows, a przy odinstalowaniu usuwa te, które sam dodał. Kopia ekranu i pad udający klawiaturę działają bez sterowników.

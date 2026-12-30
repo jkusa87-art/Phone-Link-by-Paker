@@ -10,18 +10,18 @@ const { Peer, pair, discover, Usb, probe, nets } = require('./link.js');
 const { Drive, winfsp } = require('./drive.js');
 const { jpegsToPdf } = require('./pdf.js'), { KEYS, lines, touch, pad, padLine, padKeys, PAD0 } = require('./keys.js');
 const { ScreenLink, run: helper } = require('./screen.js');
-const { Listen } = require('./listen.js'), { Mirror } = require('./mirror.js');
+const { Listen } = require('./listen.js'), { Mirror } = require('./mirror.js'), { Notes } = require('./notes.js');
 const isWin = process.platform === 'win32';
 const vendor = (...p) => path.join(app.isPackaged ? process.resourcesPath : path.join(__dirname, 'vendor'), ...p);
 if (!app.requestSingleInstanceLock()) app.quit();
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
-let win = null, tray = null, quitting = false, texts = { open: 'Open', quit: 'Quit', title: 'Phone as USB Drive, Webcam and Mic by Paker' };
+let win = null, tray = null, quitting = false, texts = { open: 'Open', quit: 'Quit', title: 'Phone as USB Drive, Webcam and Mic by Paker', hidden: 'Content hidden', close: 'Close' };
 const send = (ch, ...a) => { if (win && !win.isDestroyed()) win.webContents.send(ch, ...a); };
 
 /* ---- pamięć programu: sparowane telefony (klucz zaszyfrowany kontem Windows) i ustawienia ---- */
 const file = () => path.join(app.getPath('userData'), 'phones.json');
-let mem = { phones: [], letter: '', cam: { facing: 'back', size: '1280x720', turn: 0, mirror: false }, last: '', ctl: false, clip: false, typeCodes: false, screen: { mode: 'second', size: 720, touch: true }, game: false, gameMode: 'xbox', mirror: { sound: true, dark: false, fast: false, wifi: null } };
+let mem = { phones: [], letter: '', cam: { facing: 'back', size: '1280x720', turn: 0, mirror: false }, last: '', ctl: false, clip: false, note: false, typeCodes: false, screen: { mode: 'second', size: 720, touch: true }, game: false, gameMode: 'xbox', mirror: { sound: true, dark: false, fast: false, wifi: null } };
 function load() { try { const o = JSON.parse(fs.readFileSync(file(), 'utf8')); mem = { ...mem, ...o, cam: { ...mem.cam, ...(o.cam || {}) }, screen: { ...mem.screen, ...(o.screen || {}) }, mirror: { ...mem.mirror, ...(o.mirror || {}) }, phones: Array.isArray(o.phones) ? o.phones : [] }; } catch { /* pierwsze uruchomienie */ } }
 function save() { try { fs.mkdirSync(path.dirname(file()), { recursive: true }); fs.writeFileSync(file() + '.tmp', JSON.stringify(mem)); fs.renameSync(file() + '.tmp', file()); } catch (e) { console.error(e); } }
 const lock = (t) => (safeStorage.isEncryptionAvailable() ? 'e:' + safeStorage.encryptString(t).toString('base64') : 'p:' + t);
@@ -40,10 +40,12 @@ function state() {
     win: isWin, phase, err, usbState, found: found.map((f) => ({ id: f.id, name: f.name, host: f.host, usb: !!f.usb, known: known(f.id) })),
     phones: mem.phones.map((p) => ({ id: p.id, name: p.name })), phone: phone && { id: phone.id, name: phone.name, usb: !!phone.usb, host: phone.host }, info, lost: misses > 1,
     drive: { on: drive.on, letter: drive.letter, pending: drive.pending || 0, busy: driveBusy, need: isWin && !winfsp(), err: driveErr },
-    want, live, why, cam: { ...mem.cam, err: camErr, virtual: camReady }, mute, ctl: mem.ctl, clip: mem.clip, typeCodes: mem.typeCodes, keysErr, scans, screen: { ...mem.screen, on: scr.on, live: scr.live, err: scr.err, area: scr.area }, game: { on: mem.game, mode: mem.gameMode, err: padErr, ready: padReady }, drivers, installing, driverErr, mirror: { ...mir.state(), opts: { sound: mem.mirror.sound, dark: mem.mirror.dark, fast: mem.mirror.fast } }, old2: !!(info && info.screen === undefined), old: !!(info && info.ctl === undefined), listen: browser && { ...browser, url: `http://${lanIp()}:${browser.port}/${browser.key}/`, count: listeners },
+    want, live, why, cam: { ...mem.cam, err: camErr, virtual: camReady }, mute, ctl: mem.ctl, clip: mem.clip, note: mem.note, notes: notes.list, old3: !!(info && info.note === undefined), typeCodes: mem.typeCodes, keysErr, scans, screen: { ...mem.screen, on: scr.on, live: scr.live, err: scr.err, area: scr.area }, game: { on: mem.game, mode: mem.gameMode, err: padErr, ready: padReady }, drivers, installing, driverErr, mirror: { ...mir.state(), opts: { sound: mem.mirror.sound, dark: mem.mirror.dark, fast: mem.mirror.fast } }, old2: !!(info && info.screen === undefined), old: !!(info && info.ctl === undefined), listen: browser && { ...browser, url: `http://${lanIp()}:${browser.port}/${browser.key}/`, count: listeners },
   };
 }
 let pushT = null; const push = () => { if (!pushT) pushT = setTimeout(() => { pushT = null; send('state', state()); }, 30); };
+
+const notes = new Notes({ texts: () => texts, push: () => push(), open: () => { showWin(); send('tab', 'note'); } });
 
 /* ---- ekran na telefonie i sterowniki (instalowane dopiero na życzenie) ---- */
 const scrExe = () => vendor('keys', 'PakerScreen.exe');
@@ -120,7 +122,7 @@ async function open(f) {
 function forget(id) { mem.phones = mem.phones.filter((p) => p.id !== id); if (mem.last === id) mem.last = ''; save(); }
 async function close() {
   for (const k of ['cam', 'mic', 'spk']) { want[k] = false; end(k); }
-  scr.stop(); const p = peer; peer = null; stopPad(); hear(); await drive.stop(0).catch(() => {}); if (p) p.close(); phone = null; info = null; misses = 0; phase = 'search'; push();
+  scr.stop(); notes.clear(); const p = peer; peer = null; stopPad(); hear(); await drive.stop(0).catch(() => {}); if (p) p.close(); phone = null; info = null; misses = 0; phase = 'search'; push();
 }
 async function doPair(f) {
   if (pairing) return; phase = 'pair'; err = ''; const ac = new AbortController(); pairing = { ac, answer: null }; push();
@@ -139,7 +141,7 @@ let ev = null, keysExe = null, keysErr = '', scans = [], lastClip = null, clipT 
 function hear() {
   const old = ev; ev = null; if (old) old.destroy(); keyLine('r'); padRest();
   if (!peer || !info || info.ctl === undefined) return;
-  const r = peer.request('GET', `/events?ctl=${mem.ctl ? 1 : 0}&clip=${mem.clip ? 1 : 0}&game=${mem.game ? 1 : 0}`, {}, (a) => {
+  const r = peer.request('GET', `/events?ctl=${mem.ctl ? 1 : 0}&clip=${mem.clip ? 1 : 0}&game=${mem.game ? 1 : 0}&note=${mem.note ? 1 : 0}`, {}, (a) => {
     if (a.statusCode !== 200) { a.resume(); return; }
     let s = ''; a.setEncoding('utf8'); a.on('data', (d) => { if (ev !== r) return; s += d; const l = s.split('\n'); s = l.pop(); if (s.length > 1e6) return r.destroy(); for (const x of l) if (x) { try { onEvent(JSON.parse(x)); } catch (e) { console.error(e.message); } } });
     a.on('error', () => {});
@@ -161,6 +163,7 @@ function onEvent(e) {
   if (e.t === 's') { if (scr.on && mem.screen.touch) { startKeys(); for (const l of touch(e, scr.area)) keyLine(l); } return; }
   if (e.t === 'ack' || e.t === 'key' || e.t === 'screen') return scr.event(e);
   if (['m', 'b', 'w', 'k', 'x'].includes(e.t)) { if (!mem.ctl) return; startKeys(); for (const l of lines(e)) keyLine(l); return; }
+  if (e.t === 'note' || e.t === 'noteoff') { if (mem.note) notes.event(e); return; }
   if (e.t === 'clip' && mem.clip && typeof e.s === 'string') { setClip(e.s); return; }
   if (e.t === 'code' && typeof e.s === 'string' && e.s.length < 8000) {
     scans = [{ kind: 'code', text: e.s, format: String(e.f || '').slice(0, 20) }, ...scans].slice(0, 30); setClip(e.s);
@@ -277,6 +280,10 @@ const cmds = {
   },
   ctl: (on) => { mem.ctl = !!on; save(); if (on) startKeys(); else { keyLine('r'); stopKeys(); } hear(); push(); },
   clip: (on) => { mem.clip = !!on; save(); clipWatch(); hear(); push(); },
+  note: (on) => { mem.note = !!on; save(); if (!on) notes.end(); hear(); push(); },
+  noteDrop: async (k) => { if (peer && notes.list.some((n) => n.k === k)) await peer.call('POST', '/note?dismiss=' + encodeURIComponent(k)).catch(() => {}); notes.event({ t: 'noteoff', k }); },
+  noteMute: async (p) => { if (!peer || !notes.list.some((n) => n.p === p)) return false; try { await peer.call('POST', '/note?mute=' + encodeURIComponent(p)); } catch { return false; } notes.mute(p); return true; },
+  noteClear: () => { notes.clear(); push(); },
   typeCodes: (on) => { mem.typeCodes = !!on; save(); if (on) startKeys(); else stopKeys(); push(); },
   openCode: (i) => { const s = scans[i]; if (s && s.kind === 'code' && /^https?:\/\//i.test(s.text)) shell.openExternal(s.text); },
   photo: (bytes) => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); const f = path.join(saveDir(), `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}.${z(d.getMinutes())}.${z(d.getSeconds())}.jpg`); fs.writeFileSync(f, Buffer.from(bytes)); return f; },
@@ -306,10 +313,10 @@ ipcMain.handle('cmd', (e, name, arg) => { if (!win || e.sender !== win.webConten
 ipcMain.on('sync', (e, k) => { e.returnValue = k === 'version' ? app.getVersion() : null; });
 const OK_URL = /^https:\/\/(pakersoft\.com|vb-audio\.com|github\.com\/jkusa87-art)\//;
 ipcMain.on('openUrl', (e, u) => { if (OK_URL.test(String(u))) shell.openExternal(String(u)); });
-ipcMain.on('setLang', (e, l, t) => { if (t && typeof t === 'object') { texts = { open: String(t.open), quit: String(t.quit), title: String(t.title) }; if (win) win.setTitle(texts.title); if (tray) makeTray(); } });
+ipcMain.on('setLang', (e, l, t) => { if (t && typeof t === 'object') { texts = { open: String(t.open), quit: String(t.quit), title: String(t.title), hidden: String(t.hidden), close: String(t.close) }; if (win) win.setTitle(texts.title); if (tray) makeTray(); } });
 
 /* ---- okno i zasobnik ---- */
-const active = () => drive.on || want.cam || want.mic || want.spk || !!browser || scr.on || mir.on || (!!peer && (mem.ctl || mem.clip || mem.game));
+const active = () => drive.on || want.cam || want.mic || want.spk || !!browser || scr.on || mir.on || (!!peer && (mem.ctl || mem.clip || mem.game || mem.note));
 const showWin = () => { if (!win) return create(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); };
 function makeTray() {
   if (!tray) { tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 32, height: 32 })); tray.on('click', showWin); }
@@ -323,13 +330,13 @@ function create() {
   win.webContents.on('did-finish-load', push);
   /* gdy telefon pracuje jako dysk, kamera albo dźwięk, zamknięcie okna chowa program obok zegara */
   win.on('close', (e) => { if (!quitting && active()) { e.preventDefault(); makeTray(); win.hide(); } });
-  win.on('closed', () => { win = null; });
+  win.on('closed', () => { win = null; notes.end(); });
 }
 app.on('second-instance', showWin);
 app.on('window-all-closed', () => app.quit());
 let ended = false;
 app.on('before-quit', (e) => {
-  if (ended) return; e.preventDefault(); if (quitting) return; quitting = true;
+  if (ended) return; e.preventDefault(); if (quitting) return; quitting = true; notes.end();
   for (const k of ['cam', 'mic', 'spk']) { want[k] = false; end(k); } listen.stop(); const dark = scr.stop(), glass = mir.stop(); stopPad(); hear(); clearInterval(clipT); if (keysExe) keysExe.stdin.end(); if (win) win.hide();
   Promise.race([Promise.all([drive.stop(20000), glass, Promise.race([dark, new Promise((r) => setTimeout(r, 7000))])]), new Promise((r) => setTimeout(r, 32000))]).catch(() => {}).then(() => usb.stop()).catch(() => {}).then(() => { if (peer) peer.close(); ended = true; app.quit(); });
 });
@@ -341,4 +348,4 @@ app.whenReady().then(() => {
   session.defaultSession.setDisplayMediaRequestHandler((r, cb) => { if (!r.audioRequested) return void castSource().then((s) => cb(s ? { video: s } : {}), () => cb({})); desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } }).then((s) => cb({ video: s[0], audio: mute ? 'loopbackWithMute' : 'loopback' }), () => cb({})); });
   needKeys(); driverState(); clipWatch(); create(); look();
 });
-if (process.env.PAKER_TEST) module.exports = { cmds, state };
+if (process.env.PAKER_TEST) module.exports = { cmds, state, notes };

@@ -36,7 +36,7 @@ import java.util.UUID
 
 /** Ustawienia, zgody i stan wspólne dla okna i usługi. */
 object Hub {
-    val FEATURES = listOf("drive", "cam", "mic", "spk", "clip", "screen")
+    val FEATURES = listOf("drive", "cam", "mic", "spk", "clip", "note", "screen")
     @Volatile var service: LinkService? = null
     @Volatile var listener: (() -> Unit)? = null
     @Volatile var pairing: Pair<String, String>? = null // komputer, kod
@@ -47,7 +47,7 @@ object Hub {
     private fun has(c: Context, p: String) = c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     fun perm(c: Context, f: String) = when (f) {
         "drive" -> if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else has(c, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        "cam", "scan" -> has(c, Manifest.permission.CAMERA); "mic" -> has(c, Manifest.permission.RECORD_AUDIO); else -> true
+        "cam", "scan" -> has(c, Manifest.permission.CAMERA); "mic" -> has(c, Manifest.permission.RECORD_AUDIO); "note" -> NoteService.allowed(c); else -> true
     }
     fun on(c: Context, f: String) = prefs(c).getBoolean("on-$f", f == "spk" || f == "screen") && perm(c, f)
     fun setOn(c: Context, f: String, v: Boolean) { prefs(c).edit().putBoolean("on-$f", v).apply(); service?.refresh(); changed() }
@@ -66,8 +66,8 @@ object Hub {
         for (f in FEATURES) { on.put(f, on(c, f)); pm.put(f, perm(c, f)); us.put(f, s?.user(f) ?: "") }
         val l = JSONArray(); val p = pcs(c); p.keys().forEach { l.put(JSONObject().put("id", it).put("name", p.optString(it))) }
         pm.put("scan", perm(c, "scan"))
-        s?.link?.let { (pc, opts) -> o.put("link", JSONObject().put("pc", pc).put("ctl", opts["ctl"] == "1").put("clip", opts["clip"] == "1").put("game", opts["game"] == "1")) }
-        return o.put("on", on).put("perm", pm).put("using", us).put("pcs", l)
+        s?.link?.let { (pc, opts) -> o.put("link", JSONObject().put("pc", pc).put("ctl", opts["ctl"] == "1").put("clip", opts["clip"] == "1").put("game", opts["game"] == "1").put("note", opts["note"] == "1")) }
+        return o.put("on", on).put("perm", pm).put("using", us).put("pcs", l).put("notes", NoteService.state(c))
     }
     /** Teksty w języku wybranym w programie. */
     fun texts(c: Context): Context { val l = prefs(c).getString("lang", null) ?: return c; val f = Configuration(c.resources.configuration); f.setLocale(Locale.forLanguageTag(l)); return c.createConfigurationContext(f) }
@@ -97,7 +97,7 @@ class LinkService : Service(), Phone {
             @Suppress("DEPRECATION")
             wifi = w?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "phone-link")?.apply { setReferenceCounted(false); acquire() }
             wake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "phone-link:on").apply { setReferenceCounted(false) }
-            Hub.service = this
+            Hub.service = this; NoteService.wake(this)
             val s = Server(this, identity()); server = s
             Thread { try { s.start() } catch (e: Exception) { Log.e("PhoneLink", "start", e); stopSelf() } }.start()
         }
@@ -150,6 +150,7 @@ class LinkService : Service(), Phone {
         if (text == lastClip) return; lastClip = text
         Handler(Looper.getMainLooper()).post { val cm = getSystemService(android.content.ClipboardManager::class.java); try { cm.setPrimaryClip(android.content.ClipData.newPlainText("Paker", text)); clipTime = cm.primaryClipDescription?.timestamp ?: 0 } catch (e: RuntimeException) { Log.w("PhoneLink", "clip", e) } }
     }
+    override fun note(dismiss: String?, mute: String?) { dismiss?.let { NoteService.dismiss(it) }; mute?.let { NoteService.mute(this, it, true) } }
     override fun listening(pc: String?, opts: Map<String, String>) { link = pc?.let { it to opts }; Hub.changed() }
 
     /* ---- zeskanowane strony czekają na komputer w pamięci podręcznej ---- */

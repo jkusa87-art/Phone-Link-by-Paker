@@ -68,7 +68,7 @@ class MainActivity : Activity() {
     override fun onStart() { super.onStart(); visible = true; Hub.listener = { push() }; getSystemService(android.content.ClipboardManager::class.java).addPrimaryClipChangedListener(clipChanged) }
     override fun onResume() {
         super.onResume()
-        waiting?.let { if (it == "drive" && Hub.perm(this, it)) { waiting = null; Hub.setOn(this, it, true) } }
+        waiting?.let { if ((it == "drive" || it == "note") && Hub.perm(this, it)) { waiting = null; Hub.setOn(this, it, true) } }
         Hub.service?.refresh(); push()
     }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f) web.postDelayed({ if (hasWindowFocus()) Hub.service?.sendClip() }, 300) }
@@ -102,6 +102,8 @@ class MainActivity : Activity() {
         waiting = f
         when (f) {
             "drive" -> if (Build.VERSION.SDK_INT >= 30) go(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")), Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) else requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), PERM)
+            "note" -> { val n = NoteService.component(this).flattenToString()
+                go(*listOfNotNull(if (Build.VERSION.SDK_INT >= 30) Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, n) else null, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)).toTypedArray()) }
             "cam", "scan" -> requestPermissions(arrayOf(Manifest.permission.CAMERA), PERM)
             "mic" -> requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PERM)
         }
@@ -143,6 +145,9 @@ class MainActivity : Activity() {
                 "ask" -> if (arg in Hub.FEATURES || arg == "scan") ask(arg)
                 "tab" -> { slides = arg == "pilot"; requestedOrientation = if (arg == "game") android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; val on = arg in setOf("pad", "keys", "pilot", "scan", "game"); if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
                 "readOnly" -> { Hub.prefs(c).edit().putBoolean("readOnly", arg == "1").apply(); push() }
+                "noteCodes" -> { Hub.prefs(c).edit().putBoolean("note-codes", arg == "1").apply(); push() }
+                "noteApp" -> NoteService.mute(c, arg.substring(2), arg.startsWith("0"))
+                "appInfo" -> { waiting = "note"; go(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
                 "removePc" -> { val s = Hub.service; if (s != null) s.remove(arg) else Hub.editPcs(c) { it.remove(arg) } }
                 "pair" -> { val a = Hub.answer; Hub.pairing = null; Hub.answer = null; shownCode = null; if (a != null) Thread { a(arg == "1") }.start() }
                 "developer" -> go(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), Intent(Settings.ACTION_DEVICE_INFO_SETTINGS), Intent(Settings.ACTION_SETTINGS))

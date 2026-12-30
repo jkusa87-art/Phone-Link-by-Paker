@@ -85,6 +85,7 @@ Your Android phone replaces a USB drive, webcam, microphone and speaker for a Wi
 | Phone screen on the computer | the phone’s picture and sound in a window; mouse clicks, keyboard typing, dragging files, also over Wi-Fi |
 | Gamepad | the phone as an Xbox 360 gamepad, or a gamepad that acts as a keyboard |
 | Shared clipboard | copy text on one device, paste it on the other |
+| Notifications | new phone notifications in the corner of the computer screen and a list of recent ones; you choose the apps |
 | Scanner | documents as PDF (straightened, shadows removed) and QR/barcodes sent to the computer |
 
 ## How to start
@@ -102,13 +103,21 @@ Find it in the “Phone screen” tab or on the program’s start screen. It doe
 - If letters do not match, click “Keyboard layout” and choose your layout on the phone.
 - USB debugging gives the computer full access to the phone. Allow only your own computer and turn it off when you finish.
 
+## Phone notifications
+Turn on “Notifications” in the program on the phone (Android asks for permission) and in the “Notifications” tab on the computer. The phone needs version 0.13.0 or later.
+- Messages with codes and all content from banking apps stay on the phone. The computer then gets only the app name and possibly the sender. Codes are recognised automatically, so an unusual one may get through. You can turn codes on at the phone.
+- Choose apps on the phone with “Choose apps”, or on the computer with “Don’t show from this app”.
+- Silent notifications and those during Do Not Disturb stay on the phone.
+- The corner pop-ups are invisible in screen sharing and screenshots (Windows 10 version 2004 or later). The list in the program window is visible.
+- If Android blocks the permission, open the app info, tap ⋮ and choose “Allow restricted settings”.
+
 ## Security
 - The phone and the computer talk directly over TLS. During pairing the computer remembers the phone’s certificate fingerprint and refuses any other.
 - The 6 digits depend on the certificate each side really saw, so someone in the middle produces different digits.
 - Every feature can be switched off on the phone, and a computer can be removed from the list at any time.
 - Listening in a browser uses plain HTTP with a random address, so use it only in a network you trust.
 
-- Control from the phone, the shared clipboard and typing of codes are off by default and are turned on at the computer. Text marked private by password managers is not sent.
+- Control from the phone, the shared clipboard, notifications and typing of codes are off by default and are turned on at the computer. Text marked private by password managers is not sent.
 
 ## Drivers
 The second monitor and the Xbox gamepad need drivers. They are installed only after you click “Install the driver” and agree in Windows, and uninstalling the program removes the ones it added. The screen copy and the keyboard-style gamepad work without drivers.
