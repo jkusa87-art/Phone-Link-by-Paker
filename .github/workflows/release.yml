@@ -17,9 +17,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
       - run: for f in tests/*.js; do node --check "$f" || exit 1; done
-      - run: tests/build-fake.sh && node tests/link.test.js && node tests/tools.test.js
+      - run: tests/build-fake.sh && node tests/link.test.js && node tests/tools.test.js && node tests/web.test.js
       - uses: actions/upload-artifact@v4
         with: { name: fake, path: tests/*.jar, if-no-files-found: error }
+  safari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Strona dla iPhone’a w silniku Safari
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" shots && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i --no-audit --no-fund playwright && npx playwright install --with-deps webkit
+          cd "$GITHUB_WORKSPACE" && PW="$RUNNER_TEMP/pw/node_modules/playwright" BROWSER=webkit OUT=shots node tests/web.test.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: zrzuty-safari, path: shots }
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -153,7 +167,7 @@ jobs:
         run: ./pad.test.ps1
   podglad:
     if: always() && startsWith(github.ref_name, 'test-')
-    needs: [android, windows]
+    needs: [android, windows, safari]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -164,7 +178,7 @@ jobs:
           git -c user.name=PakerSoft.com -c user.email=PakerSoft@gmail.com commit -qm "Zrzuty z testów" && git push -qf origin podglad
   wydanie:
     if: startsWith(github.ref_name, 'wydaj-v')
-    needs: [rdzen, android, windows, pad]
+    needs: [rdzen, android, windows, pad, safari]
     runs-on: ubuntu-latest
     env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
     steps:

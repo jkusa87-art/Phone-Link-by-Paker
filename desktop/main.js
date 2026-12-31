@@ -2,7 +2,7 @@
 /* Telefon jako Pendrive, Kamera i Mikrofon by Paker – program na komputer.
    Proces główny trzyma połączenie z telefonem (link.js), dysk (drive.js), kamerę (PakerCam.exe) i odsłuch w przeglądarce (listen.js).
    Okno (app/) pokazuje stan i przetwarza dźwięk. */
-const { app, BrowserWindow, ipcMain, net, Menu, shell, session, desktopCapturer, safeStorage, Tray, nativeImage, clipboard, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, net, dialog, Menu, shell, session, desktopCapturer, safeStorage, Tray, nativeImage, clipboard, screen } = require('electron');
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process');
 const saveDir = require('./paker-folder')('Telefon', 'Phone');
@@ -10,7 +10,7 @@ const { Peer, pair, discover, Usb, probe, nets } = require('./link.js');
 const { Drive, winfsp } = require('./drive.js');
 const { jpegsToPdf } = require('./pdf.js'), { KEYS, lines, touch, pad, padLine, padKeys, PAD0 } = require('./keys.js');
 const { ScreenLink, run: helper } = require('./screen.js');
-const { Listen } = require('./listen.js'), { Mirror } = require('./mirror.js'), { Notes } = require('./notes.js'), { PhoneApp } = require('./phoneapp.js');
+const { Listen } = require('./listen.js'), { Mirror } = require('./mirror.js'), { Notes } = require('./notes.js'), { PhoneApp } = require('./phoneapp.js'), { Web } = require('./web.js'), crypto = require('crypto');
 const isWin = process.platform === 'win32';
 const vendor = (...p) => path.join(app.isPackaged ? process.resourcesPath : path.join(__dirname, 'vendor'), ...p);
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -21,8 +21,8 @@ const send = (ch, ...a) => { if (win && !win.isDestroyed()) win.webContents.send
 
 /* ---- pamięć programu: sparowane telefony (klucz zaszyfrowany kontem Windows) i ustawienia ---- */
 const file = () => path.join(app.getPath('userData'), 'phones.json');
-let mem = { phones: [], letter: '', cam: { facing: 'back', size: '1280x720', turn: 0, mirror: false }, last: '', ctl: false, clip: false, note: false, typeCodes: false, screen: { mode: 'second', size: 720, touch: true }, game: false, gameMode: 'xbox', mirror: { sound: true, dark: false, fast: false, wifi: null } };
-function load() { try { const o = JSON.parse(fs.readFileSync(file(), 'utf8')); mem = { ...mem, ...o, cam: { ...mem.cam, ...(o.cam || {}) }, screen: { ...mem.screen, ...(o.screen || {}) }, mirror: { ...mem.mirror, ...(o.mirror || {}) }, phones: Array.isArray(o.phones) ? o.phones : [] }; } catch { /* pierwsze uruchomienie */ } }
+let mem = { phones: [], letter: '', cam: { facing: 'back', size: '1280x720', turn: 0, mirror: false }, last: '', ctl: false, clip: false, note: false, typeCodes: false, screen: { mode: 'second', size: 720, touch: true }, game: false, gameMode: 'xbox', mirror: { sound: true, dark: false, fast: false, wifi: null }, web: { on: false, key: '', ctl: false, clip: false } };
+function load() { try { const o = JSON.parse(fs.readFileSync(file(), 'utf8')); mem = { ...mem, ...o, cam: { ...mem.cam, ...(o.cam || {}) }, screen: { ...mem.screen, ...(o.screen || {}) }, mirror: { ...mem.mirror, ...(o.mirror || {}) }, web: { ...mem.web, ...(o.web || {}) }, phones: Array.isArray(o.phones) ? o.phones : [] }; } catch { /* pierwsze uruchomienie */ } }
 function save() { try { fs.mkdirSync(path.dirname(file()), { recursive: true }); fs.writeFileSync(file() + '.tmp', JSON.stringify(mem)); fs.renameSync(file() + '.tmp', file()); } catch (e) { console.error(e); } }
 const lock = (t) => (safeStorage.isEncryptionAvailable() ? 'e:' + safeStorage.encryptString(t).toString('base64') : 'p:' + t);
 const unlock = (t) => { try { return t.startsWith('e:') ? safeStorage.decryptString(Buffer.from(t.slice(2), 'base64')) : t.slice(2); } catch { return ''; } };
@@ -38,7 +38,7 @@ const listen = new Listen((n) => { listeners = n; push(); });
 const lanIp = () => { const l = nets(); const good = l.filter((a) => /^(192\.168|10\.|172\.(1[6-9]|2\d|3[01]))/.test(a.address)); return (good.find((a) => phone && phone.host && a.address.split('.').slice(0, 3).join() === phone.host.split('.').slice(0, 3).join()) || good[0] || l[0] || { address: '' }).address; };
 function state() {
   return {
-    win: isWin, phase, err, usbState, found: found.map((f) => ({ id: f.id, name: f.name, host: f.host, usb: !!f.usb, known: known(f.id) })), phoneApp: phoneApp.state(),
+    win: isWin, phase, err, usbState, found: found.map((f) => ({ id: f.id, name: f.name, host: f.host, usb: !!f.usb, known: known(f.id) })), phoneApp: phoneApp.state(), web: webState(),
     phones: mem.phones.map((p) => ({ id: p.id, name: p.name })), phone: phone && { id: phone.id, name: phone.name, usb: !!phone.usb, host: phone.host }, info, lost: misses > 1,
     drive: { on: drive.on, letter: drive.letter, pending: drive.pending || 0, busy: driveBusy, need: isWin && !winfsp(), err: driveErr },
     want, live, why, cam: { ...mem.cam, err: camErr, virtual: camReady }, mute, ctl: mem.ctl, clip: mem.clip, note: mem.note, notes: notes.list, old3: !!(info && info.note === undefined), typeCodes: mem.typeCodes, keysErr, scans, screen: { ...mem.screen, on: scr.on, live: scr.live, err: scr.err, area: scr.area }, game: { on: mem.game, mode: mem.gameMode, err: padErr, ready: padReady }, drivers, installing, driverErr, mirror: { ...mir.state(), opts: { sound: mem.mirror.sound, dark: mem.mirror.dark, fast: mem.mirror.fast } }, old2: !!(info && info.screen === undefined), old: !!(info && info.ctl === undefined), listen: browser && { ...browser, url: `http://${lanIp()}:${browser.port}/${browser.key}/`, count: listeners },
@@ -68,6 +68,16 @@ const mir = new Mirror({
   exe: vendor('mirror', 'paker-scrcpy.exe'), adb: usb, opts: () => mem.mirror, save, push: () => push(), note: (n) => send('mirror', n),
   quiet: () => want.spk, pad: () => !mem.game, // dźwięk komputera grający w telefonie wracałby w kółko, a pad z telefonu wracałby do telefonu
 });
+
+/* ---- iPhone i inne telefony przez przeglądarkę ---- */
+let webErr = '';
+const web = new Web({
+  dir: () => saveDir(), name: () => os.hostname(), can: () => ({ ctl: mem.web.ctl, clip: mem.web.clip }), push: () => push(), release: () => keyLine('r'),
+  ev: (e) => { startKeys(); for (const l of lines(e)) keyLine(l); }, setClip: (t) => setClip(t), getClip: async () => (isWin && await clipboard.has(PRIVATE) ? null : clipboard.readText()),
+});
+const webKey = (fresh) => { let k = fresh ? null : Buffer.from(unlock(mem.web.key || 'p:'), 'base64url'); if (!k || k.length !== 32) { k = crypto.randomBytes(32); mem.web.key = lock(k.toString('base64url')); save(); } return k; };
+async function webStart() { webErr = ''; try { await web.start(webKey()); needKeys(); } catch (e) { console.error(e.message); webErr = 'start'; } push(); }
+const webState = () => ({ on: !!web.srv, ctl: mem.web.ctl, clip: mem.web.clip, err: webErr, url: web.srv ? `http://${lanIp()}:${web.port}/#${webKey().toString('base64url')}` : '', net: !!lanIp(), ...web.state() });
 
 /* ---- pad do gier ---- */
 let padExe = null, padReady = false, padErr = '', padWas = PAD0;
@@ -156,7 +166,7 @@ function startKeys() {
 }
 function keyLine(l) { if (keysExe && keysExe.stdin.writable) keysExe.stdin.write(l + '\n'); }
 /** Mysz i klawiatura są potrzebne także dotykowi na ekranie i padowi w trybie klawiatury. */
-const wantKeys = () => mem.ctl || mem.typeCodes || (scr.on && mem.screen.touch) || (mem.game && mem.gameMode === 'keys');
+const wantKeys = () => mem.ctl || (web.srv && mem.web.ctl) || mem.typeCodes || (scr.on && mem.screen.touch) || (mem.game && mem.gameMode === 'keys');
 function needKeys() { if (wantKeys()) startKeys(); else stopKeys(); }
 function stopKeys() { if (wantKeys()) return; const p = keysExe; keysExe = null; if (p) p.stdin.end(); }
 function onEvent(e) {
@@ -298,6 +308,11 @@ const cmds = {
     if (o.on === false) scr.stop(); else if (o.on === true || (again && on)) { if (on) await scr.stop(); if (m.mode === 'second' && !drivers.screen) { await driverState(); if (!drivers.screen) { scr.err = 'driver'; return push(); } } scr.start(); } else if (again) scr.err = ''; push();
   },
   game: (o) => { stopPad(); if (o.mode === 'xbox' || o.mode === 'keys') mem.gameMode = o.mode; if ('on' in o) mem.game = !!o.on; save(); startPad(); hear(); push(); },
+  web: async (o) => {
+    const w = mem.web; for (const k of ['ctl', 'clip']) if (k in o) w[k] = !!o[k]; if (o.on === true) { w.on = true; save(); await webStart(); } else if (o.on === false) { w.on = false; web.stop(); }
+    if (o.fresh && web.srv) web.rekey(webKey(true)); if (Number.isSafeInteger(o.drop)) web.unshare(o.drop); save(); if ('ctl' in o && !o.ctl) keyLine('r'); needKeys(); push();
+  },
+  webPick: async () => { const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'] }); if (!r.canceled && web.srv) await web.share(r.filePaths); },
   phoneApp: (s) => phoneApp.install(String(s)),
   mirrorScan: () => { mir.list(); },
   mirror: async (o) => {
@@ -339,7 +354,7 @@ app.on('window-all-closed', () => app.quit());
 let ended = false;
 app.on('before-quit', (e) => {
   if (ended) return; e.preventDefault(); if (quitting) return; quitting = true; notes.end();
-  for (const k of ['cam', 'mic', 'spk']) { want[k] = false; end(k); } listen.stop(); const dark = scr.stop(), glass = mir.stop(); stopPad(); hear(); clearInterval(clipT); if (keysExe) keysExe.stdin.end(); if (win) win.hide();
+  for (const k of ['cam', 'mic', 'spk']) { want[k] = false; end(k); } listen.stop(); web.stop(); const dark = scr.stop(), glass = mir.stop(); stopPad(); hear(); clearInterval(clipT); if (keysExe) keysExe.stdin.end(); if (win) win.hide();
   Promise.race([Promise.all([drive.stop(20000), glass, Promise.race([dark, new Promise((r) => setTimeout(r, 7000))])]), new Promise((r) => setTimeout(r, 32000))]).catch(() => {}).then(() => usb.stop()).catch(() => {}).then(() => { if (peer) peer.close(); ended = true; app.quit(); });
 });
 app.whenReady().then(() => {
@@ -348,6 +363,6 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, p, cb) => cb(mine(wc) && ['media', 'display-capture', 'speaker-selection'].includes(p)));
   session.defaultSession.setPermissionCheckHandler((wc, p) => !!mine(wc) && ['media', 'display-capture', 'speaker-selection'].includes(p));
   session.defaultSession.setDisplayMediaRequestHandler((r, cb) => { if (!r.audioRequested) return void castSource().then((s) => cb(s ? { video: s } : {}), () => cb({})); desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } }).then((s) => cb({ video: s[0], audio: mute ? 'loopbackWithMute' : 'loopback' }), () => cb({})); });
-  needKeys(); driverState(); clipWatch(); create(); look();
+  needKeys(); driverState(); clipWatch(); create(); look(); if (mem.web.on) webStart();
 });
-if (process.env.PAKER_TEST) module.exports = { cmds, state, notes };
+if (process.env.PAKER_TEST) module.exports = { cmds, state, notes, web };

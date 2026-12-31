@@ -1,11 +1,13 @@
-**Wersja testowa 0.14.0: program na telefon wgrasz prosto z komputera**
+**Wersja testowa 0.15.0: iPhone bez instalowania aplikacji**
 
-- Podłącz telefon kablem z włączonym debugowaniem USB i kliknij „Zainstaluj na telefonie”. Nie trzeba szukać pliku ani zezwalać na nieznane źródła.
-- Gdy na telefonie jest starsza wersja, komputer zaproponuje aktualizację.
+- Kliknij „iPhone przez przeglądarkę”, włącz i zeskanuj kod QR aparatem telefonu. Działa też na iPadzie i na Androidzie bez naszej aplikacji.
+- Zdjęcia i pliki wysyłasz z telefonu na komputer, a z komputera pobierasz te, które wybierzesz.
+- Wspólny schowek, gładzik, klawiatura i pilot do prezentacji. Włączasz je na komputerze.
 
 ---
 
-**Test version 0.14.0: install the phone program straight from the computer**
+**Test version 0.15.0: iPhone without installing an app**
 
-- Connect the phone by cable with USB debugging on and click “Install on the phone”. No searching for files and no unknown sources setting.
-- When the phone has an older version, the computer offers an update.
+- Click “iPhone in the browser”, turn it on and scan the QR code with the phone’s camera. It also works on iPad, and on Android without our app.
+- Send photos and files from the phone to the computer, and download the ones you choose from the computer.
+- Shared clipboard, touchpad, keyboard and presentation remote. You turn them on at the computer.

@@ -95,6 +95,13 @@ Telefon z Androidem zastąpi pendrive, kamerę, mikrofon i głośnik komputera z
 
 Kabel USB: włącz w telefonie debugowanie USB (Opcje programisty) albo tethering USB.
 
+## iPhone przez przeglądarkę
+Na iPhonie nie instalujesz niczego. Na ekranie startowym programu kliknij „iPhone przez przeglądarkę”, włącz tę funkcję i zeskanuj kod QR aparatem telefonu.
+- Zdjęcia i pliki z telefonu trafiają do folderu Paker na komputerze. W drugą stronę telefon widzi tylko pliki, które wybierzesz.
+- Wspólny schowek oraz gładzik, klawiatura i pilot są domyślnie wyłączone. Włączasz je na komputerze.
+- Telefon i komputer muszą być w tej samej sieci. W Safari wybierz „Udostępnij” i „Do ekranu początkowego”, żeby mieć stronę pod ręką.
+- Polecenia, teksty i pliki są szyfrowane kluczem z kodu QR. Sama strona przychodzi zwykłym HTTP, więc używaj tego w zaufanej sieci. „Nowy kod” odcina telefony, które zeskanowały poprzedni.
+
 ## Ekran telefonu na komputerze
 Tę funkcję znajdziesz w zakładce „Ekran telefonu” albo na ekranie startowym programu. Aplikacja Paker na telefonie nie jest do niej potrzebna, wystarczy debugowanie USB.
 - Prawy przycisk myszy to „wstecz”, środkowy to ekran główny, Ctrl z lewym przyciskiem to przybliżanie dwoma palcami, F11 to pełny ekran.

@@ -46,7 +46,7 @@ window.PakerPad = function (c) {
     function draw() { if (!clock.isConnected && tick) { clearInterval(tick); tick = null; return; } var s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0; clock.textContent = (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + z(Math.floor(s / 60) % 60) + ':' + z(s % 60); }
     clock.addEventListener('click', function () { t0 = t0 ? 0 : Date.now(); draw(); }); clearInterval(tick); setTimeout(function () { draw(); tick = setInterval(draw, 500); }, 0);
     return el('div', { class: 'ctl' }, el('div', { class: 'slides' }, key('PageUp', T('Poprzedni')), key('PageDown', T('Następny'), 'pri')), el('div', { class: 'kw' }, key('F5', T('Start pokazu')), key('B', T('Czarny ekran')), key('Escape', T('Koniec')), clock),
-      el('p', { class: 'note', text: T('Slajdy zmieniają też przyciski głośności telefonu. Dotknij zegara, żeby włączyć stoper.') }),
+      el('p', { class: 'note', text: c.web ? T('Dotknij zegara, żeby włączyć stoper.') : T('Slajdy zmieniają też przyciski głośności telefonu. Dotknij zegara, żeby włączyć stoper.') }),
       el('div', { class: 'kg media' }, key('MediaPrev', '⏮'), key('MediaPlay', '⏯'), key('MediaNext', '⏭')), el('div', { class: 'kg media' }, key('VolumeDown', T('Ciszej')), key('VolumeMute', T('Wycisz')), key('VolumeUp', T('Głośniej'))));
   }
   /* ---- pad do gier: gałki, krzyżak i przyciski jak w padzie Xbox; wszystko naraz jednym zdarzeniem ---- */

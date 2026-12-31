@@ -95,6 +95,13 @@ Your Android phone replaces a USB drive, webcam, microphone and speaker for a Wi
 
 USB cable: turn on USB debugging in the phone’s Developer options, or USB tethering.
 
+## iPhone in the browser
+Nothing to install on the iPhone. On the program’s start screen click “iPhone in the browser”, turn it on and scan the QR code with the phone’s camera.
+- Photos and files from the phone go to the Paker folder on the computer. In the other direction the phone sees only the files you choose.
+- The shared clipboard and the touchpad, keyboard and remote are off by default. You turn them on at the computer.
+- The phone and the computer must be on the same network. In Safari choose Share and Add to Home Screen to keep the page at hand.
+- Commands, text and files are encrypted with the key from the QR code. The page itself arrives over plain HTTP, so use it on a network you trust. “New code” cuts off phones that scanned the previous one.
+
 ## Phone screen on the computer
 Find it in the “Phone screen” tab or on the program’s start screen. It does not need the Paker app on the phone, only USB debugging.
 - The right mouse button is Back, the middle one is Home, Ctrl with the left button is a two-finger zoom, F11 is full screen.
