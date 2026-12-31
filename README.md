@@ -89,7 +89,7 @@ Telefon z Androidem zastąpi pendrive, kamerę, mikrofon i głośnik komputera z
 | Skaner | dokumenty jako PDF (prostowanie, usuwanie cieni) i kody QR/kreskowe na komputer |
 
 ## Jak zacząć
-1. Zainstaluj `Phone-Link-Windows.exe` na komputerze i `Phone-Link-Android.apk` na telefonie (albo oba przez Menedżera Paker).
+1. Zainstaluj `Phone-Link-Windows.exe` na komputerze i `Phone-Link-Android.apk` na telefonie (albo oba przez Menedżera Paker). Na telefon program wgrasz też prosto z komputera: podłącz kabel, włącz debugowanie USB i kliknij „Zainstaluj na telefonie”.
 2. Na telefonie włącz „Udostępniaj telefon” i potrzebne funkcje.
 3. Na komputerze wybierz telefon i porównaj 6 cyfr na obu ekranach.
 

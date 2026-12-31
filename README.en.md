@@ -89,7 +89,7 @@ Your Android phone replaces a USB drive, webcam, microphone and speaker for a Wi
 | Scanner | documents as PDF (straightened, shadows removed) and QR/barcodes sent to the computer |
 
 ## How to start
-1. Install `Phone-Link-Windows.exe` on the computer and `Phone-Link-Android.apk` on the phone (or both with Paker App Manager).
+1. Install `Phone-Link-Windows.exe` on the computer and `Phone-Link-Android.apk` on the phone (or both with Paker App Manager). You can also install the phone program straight from the computer: connect the cable, turn on USB debugging and click “Install on the phone”.
 2. On the phone turn on “Share the phone” and the features you need.
 3. On the computer choose the phone and compare the 6 digits on both screens.
 

@@ -1,9 +1,11 @@
-**Wersja testowa 0.13.2: nowa ikona**
+**Wersja testowa 0.14.0: program na telefon wgrasz prosto z komputera**
 
-- Nowa ikona i animacja programu. Działanie bez zmian.
+- Podłącz telefon kablem z włączonym debugowaniem USB i kliknij „Zainstaluj na telefonie”. Nie trzeba szukać pliku ani zezwalać na nieznane źródła.
+- Gdy na telefonie jest starsza wersja, komputer zaproponuje aktualizację.
 
 ---
 
-**Test version 0.13.2: new icon**
+**Test version 0.14.0: install the phone program straight from the computer**
 
-- New app icon and animation. The app works as before.
+- Connect the phone by cable with USB debugging on and click “Install on the phone”. No searching for files and no unknown sources setting.
+- When the phone has an older version, the computer offers an update.

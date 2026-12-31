@@ -2,7 +2,7 @@
 /* Telefon jako Pendrive, Kamera i Mikrofon by Paker – program na komputer.
    Proces główny trzyma połączenie z telefonem (link.js), dysk (drive.js), kamerę (PakerCam.exe) i odsłuch w przeglądarce (listen.js).
    Okno (app/) pokazuje stan i przetwarza dźwięk. */
-const { app, BrowserWindow, ipcMain, Menu, shell, session, desktopCapturer, safeStorage, Tray, nativeImage, clipboard, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, net, Menu, shell, session, desktopCapturer, safeStorage, Tray, nativeImage, clipboard, screen } = require('electron');
 require('./menu-pol.js'); // Wklej pod prawym przyciskiem
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process');
 const saveDir = require('./paker-folder')('Telefon', 'Phone');
@@ -10,7 +10,7 @@ const { Peer, pair, discover, Usb, probe, nets } = require('./link.js');
 const { Drive, winfsp } = require('./drive.js');
 const { jpegsToPdf } = require('./pdf.js'), { KEYS, lines, touch, pad, padLine, padKeys, PAD0 } = require('./keys.js');
 const { ScreenLink, run: helper } = require('./screen.js');
-const { Listen } = require('./listen.js'), { Mirror } = require('./mirror.js'), { Notes } = require('./notes.js');
+const { Listen } = require('./listen.js'), { Mirror } = require('./mirror.js'), { Notes } = require('./notes.js'), { PhoneApp } = require('./phoneapp.js');
 const isWin = process.platform === 'win32';
 const vendor = (...p) => path.join(app.isPackaged ? process.resourcesPath : path.join(__dirname, 'vendor'), ...p);
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -29,6 +29,7 @@ const unlock = (t) => { try { return t.startsWith('e:') ? safeStorage.decryptStr
 
 /* ---- stan ---- */
 const usb = new Usb((process.env.PAKER_TEST && process.env.PAKER_TEST_ADB) || (isWin ? vendor('adb', 'paker-adb.exe') : 'adb'));
+const phoneApp = new PhoneApp({ adb: usb, ver: app.getVersion(), fetch: (u, o) => net.fetch(u, o), push: () => push() }); // program na telefon przez kabel
 let peer = null, phone = null, info = null, misses = 0, found = [], usbState = 'none', phase = 'search', pairing = null, err = '';
 const want = { cam: false, mic: false, spk: false }, busy = { cam: null, mic: null, spk: null }, live = { cam: false, mic: false, spk: false }, why = {};
 let camExe = null, camReady = false, camErr = '', lastFrame = null, browser = null, listeners = 0, mute = false;
@@ -37,7 +38,7 @@ const listen = new Listen((n) => { listeners = n; push(); });
 const lanIp = () => { const l = nets(); const good = l.filter((a) => /^(192\.168|10\.|172\.(1[6-9]|2\d|3[01]))/.test(a.address)); return (good.find((a) => phone && phone.host && a.address.split('.').slice(0, 3).join() === phone.host.split('.').slice(0, 3).join()) || good[0] || l[0] || { address: '' }).address; };
 function state() {
   return {
-    win: isWin, phase, err, usbState, found: found.map((f) => ({ id: f.id, name: f.name, host: f.host, usb: !!f.usb, known: known(f.id) })),
+    win: isWin, phase, err, usbState, found: found.map((f) => ({ id: f.id, name: f.name, host: f.host, usb: !!f.usb, known: known(f.id) })), phoneApp: phoneApp.state(),
     phones: mem.phones.map((p) => ({ id: p.id, name: p.name })), phone: phone && { id: phone.id, name: phone.name, usb: !!phone.usb, host: phone.host }, info, lost: misses > 1,
     drive: { on: drive.on, letter: drive.letter, pending: drive.pending || 0, busy: driveBusy, need: isWin && !winfsp(), err: driveErr },
     want, live, why, cam: { ...mem.cam, err: camErr, virtual: camReady }, mute, ctl: mem.ctl, clip: mem.clip, note: mem.note, notes: notes.list, old3: !!(info && info.note === undefined), typeCodes: mem.typeCodes, keysErr, scans, screen: { ...mem.screen, on: scr.on, live: scr.live, err: scr.err, area: scr.area }, game: { on: mem.game, mode: mem.gameMode, err: padErr, ready: padReady }, drivers, installing, driverErr, mirror: { ...mir.state(), opts: { sound: mem.mirror.sound, dark: mem.mirror.dark, fast: mem.mirror.fast } }, old2: !!(info && info.screen === undefined), old: !!(info && info.ctl === undefined), listen: browser && { ...browser, url: `http://${lanIp()}:${browser.port}/${browser.key}/`, count: listeners },
@@ -99,7 +100,7 @@ async function look() {
       if (peer && misses > 12) await close();
       tick++;
     }
-  } catch (e) { console.error(e); } finally { looking = false; push(); if (!quitting) setTimeout(look, peer ? 3000 : 1500); }
+  } catch (e) { console.error(e); } finally { looking = false; phoneApp.check().catch((e) => console.error(e.message)); push(); if (!quitting) setTimeout(look, peer ? 3000 : 1500); }
 }
 let manualOff = false; const changedKey = new Set(); // telefony z innym kluczem: tylko nowe parowanie
 /** Telefon zmienił adres albo podłączono kabel: to samo sparowanie, nowa droga. */
@@ -297,6 +298,7 @@ const cmds = {
     if (o.on === false) scr.stop(); else if (o.on === true || (again && on)) { if (on) await scr.stop(); if (m.mode === 'second' && !drivers.screen) { await driverState(); if (!drivers.screen) { scr.err = 'driver'; return push(); } } scr.start(); } else if (again) scr.err = ''; push();
   },
   game: (o) => { stopPad(); if (o.mode === 'xbox' || o.mode === 'keys') mem.gameMode = o.mode; if ('on' in o) mem.game = !!o.on; save(); startPad(); hear(); push(); },
+  phoneApp: (s) => phoneApp.install(String(s)),
   mirrorScan: () => { mir.list(); },
   mirror: async (o) => {
     const m = mem.mirror; let again = false; for (const k of ['sound', 'dark', 'fast']) if (k in o) { again = m[k] !== !!o[k]; m[k] = !!o[k]; save(); }

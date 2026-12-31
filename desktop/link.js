@@ -86,15 +86,16 @@ function discover(ms = 2500, targets) {
 
 /* ---- kabel USB: adb forward prowadzi lokalny port do telefonu ---- */
 class Usb {
-  constructor(exe) { this.exe = exe; this.map = new Map(); this.busy = null; }
-  run(args) { return new Promise((ok, no) => cp.execFile(this.exe, args, { windowsHide: true, timeout: 12000, maxBuffer: 1 << 20 }, (e, out) => (e ? no(e) : ok(String(out))))); }
+  constructor(exe) { this.exe = exe; this.map = new Map(); this.busy = null; this.cables = []; } // cables: telefony na kablu, które zezwoliły na debugowanie
+  run(args, timeout = 12000) { return new Promise((ok, no) => cp.execFile(this.exe, args, { windowsHide: true, timeout, maxBuffer: 1 << 20 }, (e, out) => (e ? no(Object.assign(e, { out: String(out) })) : ok(String(out))))); }
   /** → {phones:[{id,name,host,port,usb}], state: 'none'|'unauthorized'|'closed'|'ok'} ; closed = telefon jest, ale program na nim nie działa */
   scan() { return this.busy || (this.busy = this._scan().finally(() => { this.busy = null; })); }
   async _scan() {
     if (!this.exe) return { phones: [], state: 'none' };
     if (!this.up) { this.up = true; await new Promise((ok) => { const p = cp.spawn(this.exe, ['start-server'], { stdio: 'ignore', windowsHide: true }); p.on('error', ok); p.on('exit', ok); setTimeout(ok, 8000); }); }
-    let out; try { out = await this.run(['devices']); } catch { return { phones: [], state: 'none' }; }
+    let out; try { out = await this.run(['devices']); } catch { this.cables = []; return { phones: [], state: 'none' }; }
     const l = out.split(/\r?\n/).slice(1).map((x) => x.trim().split(/\s+/)).filter((x) => x.length >= 2), phones = []; let state = 'none';
+    this.cables = l.filter((x) => x[1] === 'device' && (process.env.PAKER_TEST || !/^emulator-|:\d+$|\._adb/.test(x[0]))).map((x) => x[0]);
     for (const s of [...this.map.keys()]) if (!l.some((x) => x[0] === s && x[1] === 'device')) this.map.delete(s);
     for (const [serial, st] of l) {
       if (st !== 'device') { if (state === 'none') state = 'unauthorized'; continue; }

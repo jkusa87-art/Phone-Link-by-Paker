@@ -31,7 +31,7 @@ const phOn = { running: true, address: '192.168.1.21', readOnly: false, on: { dr
   };
   const PC = { width: 1100, height: 712 }, V = { width: 390, height: 780 }, H = { width: 800, height: 360 };
   for (const l of langs) {
-    await shot('pc-start', 'pc', pcOff, PC, l, 'dark'); await shot('pc-found', 'pc', pcFound, PC, l, 'light'); await shot('pc-on', 'pc', pcOn, PC, l, 'dark'); await shot('pc-idle', 'pc', pcIdle, PC, l, 'light');
+    await shot('pc-start', 'pc', pcOff, PC, l, 'dark'); const pa = { serial: 'U1', name: 'Samsung Galaxy S24 Ultra', have: '', busy: false, err: '' }; await shot('pc-app', 'pc', { ...pcOff, usbState: 'closed', phoneApp: pa }, PC, l, 'light'); await shot('pc-app-err', 'pc', { ...pcFound, usbState: 'closed', err: '', phoneApp: { ...pa, err: 'refused' } }, PC, l, 'dark'); await shot('pc-app-busy', 'pc', { ...pcOff, usbState: 'closed', phoneApp: { ...pa, busy: true } }, PC, l, 'dark'); await shot('pc-app-old', 'pc', { ...pcIdle, phoneApp: { ...pa, have: '0.13.2' } }, PC, l, 'light'); await shot('pc-found', 'pc', pcFound, PC, l, 'light'); await shot('pc-on', 'pc', pcOn, PC, l, 'dark'); await shot('pc-idle', 'pc', pcIdle, PC, l, 'light');
     await shot('pc-code', 'pc', pcFound, PC, l, 'dark', () => window.code({ code: '482913', name: 'Samsung Galaxy S24' }));
     await shot('pc-ctl', 'pc', pcCtl, PC, l, 'light', () => document.querySelectorAll('.tab')[1].click());
     await shot('pc-scr', 'pc', pcScr, PC, l, 'light', () => document.querySelectorAll('.tab')[2].click()); await shot('pc-scr-on', 'pc', pcScrOn, PC, l, 'dark', () => document.querySelectorAll('.tab')[2].click());

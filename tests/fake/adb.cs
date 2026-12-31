@@ -11,6 +11,9 @@ static class FakeAdb {
     if (s.Contains(" forward tcp:") && s.Contains("localabstract:")) { File.WriteAllText(Path.Combine(dir, "port"), a[3].Substring(4)); return 0; }
     if (s.Contains(" forward tcp:0")) return 1; // samej aplikacji Paker na tym telefonie nie ma
     if (s.Contains("ro.build.version.sdk")) { Console.WriteLine("34"); return 0; }
+    string have = Path.Combine(dir, "zainstalowany"); if (s.Contains("dumpsys package")) { Console.WriteLine(File.Exists(have) ? "versionName=99.0.0" : "Unable to find package"); return 0; }
+    if (s.Contains("ro.product.model")) { Console.WriteLine("Paker Test"); return 0; }
+    if (a.Length > 4 && a[2] == "install") { if (new FileInfo(a[4]).Length < 500000) return 1; File.WriteAllText(have, "1"); Console.WriteLine("Success"); return 0; }
     if (s.Contains("app_process")) return Serve(s);
     return 0;
   }
