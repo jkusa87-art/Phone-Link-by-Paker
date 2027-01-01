@@ -42,9 +42,9 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        window.statusBarColor = Color.parseColor("#0F1420"); window.navigationBarColor = Color.parseColor("#0F1420")
+        window.statusBarColor = Color.parseColor("#0B101B"); window.navigationBarColor = Color.parseColor("#0B101B")
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true) // tylko wersja testowa
-        web = WebView(this); web.setBackgroundColor(Color.parseColor("#0F1420"))
+        web = WebView(this); web.setBackgroundColor(Color.parseColor("#0B101B"))
         web.settings.javaScriptEnabled = true; web.settings.domStorageEnabled = true; web.settings.allowFileAccess = false; web.settings.allowContentAccess = false
         val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.webViewClient = object : WebViewClient() {

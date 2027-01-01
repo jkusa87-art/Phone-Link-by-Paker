@@ -340,7 +340,7 @@ function makeTray() {
   tray.setToolTip(texts.title.slice(0, 120)); tray.setContextMenu(Menu.buildFromTemplate([{ label: texts.open, click: showWin }, { type: 'separator' }, { label: texts.quit, click: () => app.quit() }]));
 }
 function create() {
-  win = new BrowserWindow({ width: 1100, height: 740, minWidth: 640, minHeight: 520, backgroundColor: '#0f1420', title: texts.title, icon: path.join(__dirname, 'icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } });
+  win = new BrowserWindow({ width: 1100, height: 740, minWidth: 640, minHeight: 520, backgroundColor: '#0b101b', title: texts.title, icon: path.join(__dirname, 'icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { if (OK_URL.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (OK_URL.test(url)) shell.openExternal(url); } });
