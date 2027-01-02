@@ -34,6 +34,7 @@ class MainActivity : Activity() {
 
     companion object {
         @Volatile var visible = false
+        private var goneAt = -60_000L
         private const val HOST = "appassets.androidplatform.net"
         private const val PERM = 1
         private const val NOTIF = 2
@@ -48,6 +49,13 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true; web.settings.domStorageEnabled = true; web.settings.allowFileAccess = false; web.settings.allowContentAccess = false
         val loader = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web.webViewClient = object : WebViewClient() {
+            /* Gdy systemowi zabraknie pamięci, zamyka proces strony. Bez tej obsługi Android zamykał wtedy cały program, razem z połączeniem z komputerem. */
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                android.util.Log.w("PhoneLink", "WebView renderer gone, crash=" + detail.didCrash())
+                (view.parent as? android.view.ViewGroup)?.removeView(view)
+                ready = false; gone = true; if (visible) window.decorView.post { revive() }
+                return true
+            }
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = loader.shouldInterceptRequest(r.url)
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean { if (r.url.host == HOST) return false; open(r.url.toString()); return true }
             override fun onPageFinished(v: WebView, url: String) { ready = true; push() }
@@ -65,7 +73,14 @@ class MainActivity : Activity() {
         net = object : ConnectivityManager.NetworkCallback() { override fun onLinkPropertiesChanged(n: Network, l: LinkProperties) = Hub.changed(); override fun onLost(n: Network) = Hub.changed() }
         try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(net!!) } catch (_: Exception) { net = null }
     }
-    override fun onStart() { super.onStart(); visible = true; Hub.listener = { push() }; getSystemService(android.content.ClipboardManager::class.java).addPrimaryClipChangedListener(clipChanged) }
+    private var gone = false
+    /** Okno od nowa: od razu, gdy je widać, a w tle dopiero po powrocie. Usługa działa przez cały czas. */
+    private fun revive() {
+        if (!gone || isFinishing || isDestroyed) return
+        gone = false; val now = android.os.SystemClock.elapsedRealtime(); val again = now - goneAt < 10_000; goneAt = now
+        if (again) finish() else recreate() // pada raz za razem: nie kręcimy się w kółko
+    }
+    override fun onStart() { super.onStart(); visible = true; if (gone) window.decorView.post { revive() }; Hub.listener = { push() }; getSystemService(android.content.ClipboardManager::class.java).addPrimaryClipChangedListener(clipChanged) }
     override fun onResume() {
         super.onResume()
         waiting?.let { if ((it == "drive" || it == "note") && Hub.perm(this, it)) { waiting = null; Hub.setOn(this, it, true) } }
