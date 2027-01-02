@@ -1,11 +1,9 @@
-**Wersja testowa 0.15.3: własny skaner kodów**
+**Wersja testowa 0.15.4: nowe menu ustawień**
 
-- Kody QR i kreskowe w telefonie czyta teraz własny skaner Paker. Lepiej radzi sobie z kodami krzywymi, rozmytymi i w cieniu, a podgląd z aparatu nie zacina się podczas szukania kodu.
-- Dobrze czyta też starsze japońskie i chińskie kody QR.
+- **Nowe, mniejsze menu ustawień:** koło zębate w prawym górnym rogu otwiera krótką listę, taką samą we wszystkich programach Paker. Jednym przyciskiem zmienisz wygląd: automatyczny, jasny albo ciemny. Język jest domyślnie taki jak w systemie, a lista rozwija się po kliknięciu. W tym samym miejscu są ustawienia programu i instrukcja „Jak to działa”.
 
 ---
 
-**Test version 0.15.3: our own code scanner**
+**Test version 0.15.4: new settings menu**
 
-- QR codes and barcodes on the phone are now read by Paker's own scanner. It copes better with skewed, blurred and shaded codes, and the camera preview no longer stutters while it looks for a code.
-- Older Japanese and Chinese QR codes are read correctly too.
+- **New, smaller settings menu:** the gear in the top right corner opens a short list, the same in every Paker program. One button changes the look: automatic, light or dark. The language follows your system by default, and the list opens when you click it. The program's own settings and the “How it works” guide are in the same place.
