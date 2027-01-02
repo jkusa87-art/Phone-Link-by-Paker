@@ -1,11 +1,11 @@
-**Wersja testowa 0.15.2: wspólne kolory Paker**
+**Wersja testowa 0.15.3: własny skaner kodów**
 
-- Program ma teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher, w jasnym i ciemnym wyglądzie.
-- Okno ustawień ma te same kolory co program.
+- Kody QR i kreskowe w telefonie czyta teraz własny skaner Paker. Lepiej radzi sobie z kodami krzywymi, rozmytymi i w cieniu, a podgląd z aparatu nie zacina się podczas szukania kodu.
+- Dobrze czyta też starsze japońskie i chińskie kody QR.
 
 ---
 
-**Test version 0.15.2: shared Paker colours**
+**Test version 0.15.3: our own code scanner**
 
-- The program now uses the same colours as PakerSoft.com, Paker Manager and the Launcher, in both the light and dark look.
-- The settings window matches the program's colours.
+- QR codes and barcodes on the phone are now read by Paker's own scanner. It copes better with skewed, blurred and shaded codes, and the camera preview no longer stutters while it looks for a code.
+- Older Japanese and Chinese QR codes are read correctly too.

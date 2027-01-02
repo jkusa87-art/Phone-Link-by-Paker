@@ -53,9 +53,8 @@
 
   /* ---- ekran skanera ---- */
   root.PakerScan = function (c) {
-    var el = c.el, T = c.T, mode = 'code', pages = [], stream = null, timer = null, seen = '', seenAt = 0, box = null, vid = null, gone = false;
-    function b64(u) { var s = ''; for (var i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }
-    function stop() { clearTimeout(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    var el = c.el, T = c.T, mode = 'code', pages = [], stream = null, timer = null, seen = '', seenAt = 0, box = null, vid = null, gone = false, wrk = null, turn = 0, nr = 0;
+    function stop() { clearTimeout(timer); turn++; if (wrk) { wrk.terminate(); wrk = null; } if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
     function view() {
       gone = false; box = el('div', { class: 'ctl scan' }); live(); return box;
     }
@@ -73,9 +72,12 @@
       timer = setTimeout(function () {
         if (gone || !stream || mode !== 'code') return; var W = vid.videoWidth, H = vid.videoHeight;
         if (W) { var k = Math.min(1, 720 / Math.min(W, H)), S = Math.round(Math.min(W, H) * .9 * k), s = S / k, x = cv.getContext('2d', { willReadFrequently: true }); cv.width = cv.height = S; x.drawImage(vid, (W - s) / 2, (H - s) / 2, s, s, 0, 0, S, S); var d = x.getImageData(0, 0, S, S).data, g = new Uint8Array(S * S); for (var i = 0, p = 0; i < g.length; i++, p += 4) g[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
-          var r = c.decode(S, S, b64(g)); if (r) { r = JSON.parse(r); if (r.s !== seen || Date.now() - seenAt > 3000) { seen = r.s; c.buzz(); var ok = c.ev({ t: 'code', s: r.s, f: r.f }); msg.textContent = (ok ? T('Wysłano: {n}') : T('Komputer nie jest połączony. Kod: {n}')).replace('{n}', r.s.slice(0, 120)); msg.className = ok ? 'okb' : 'warnb'; } seenAt = Date.now(); } }
-        loop(msg);
-      }, 160);
+          if (!wrk) wrk = new Worker('scan-worker.js'); var id = turn; wrk.onmessage = function (e) { if (e.data.id !== turn) return; found(e.data.r, msg); loop(msg); }; wrk.onerror = function () { if (id !== turn) return; wrk.terminate(); wrk = null; loop(msg); };
+          wrk.postMessage({ id: id, nr: nr++, w: S, h: S, g: g }, [g.buffer]); } else loop(msg);
+      }, 120);
+    }
+    function found(r, msg) {
+      if (!r) return; if (r.s !== seen || Date.now() - seenAt > 3000) { seen = r.s; c.buzz(); var ok = c.ev({ t: 'code', s: r.s, f: r.f }); msg.textContent = (ok ? T('Wysłano: {n}') : T('Komputer nie jest połączony. Kod: {n}')).replace('{n}', r.s.slice(0, 120)); msg.className = ok ? 'okb' : 'warnb'; } seenAt = Date.now();
     }
     function shoot() { var W = vid.videoWidth, H = vid.videoHeight; if (!W) return; var s = document.createElement('canvas'); s.width = W; s.height = H; s.getContext('2d', { willReadFrequently: true }).drawImage(vid, 0, 0); stop(); edit(s); }
     function edit(shot) {

@@ -231,7 +231,7 @@
   /** Zakładki sterowania nie rysują się od nowa przy każdej zmianie stanu, bo zgubiłyby pisany tekst i podgląd aparatu. */
   function renderTab() {
     var L = st.link, s = [lang, ptab, !!L, L && L.ctl, L && L.game, st.perm.scan].join(); if (s === shape) return; shape = s; if (scanner) { scanner.stop(); scanner = null; }
-    var kit = { el: el, btn: btn, T: T, ev: ev, toast: toast, decode: function (w, h, b) { return PH.decode(w, h, b); }, page: function (b) { return PH.page(b); }, buzz: function () { PH.buzz(); } }, body;
+    var kit = { el: el, btn: btn, T: T, ev: ev, toast: toast, page: function (b) { return PH.page(b); }, buzz: function () { PH.buzz(); } }, body;
     var need = !L ? T('Połącz się z komputerem: włącz udostępnianie i otwórz program na komputerze.') : ptab === 'game' ? (L.game ? '' : T('Na komputerze „{n}” włącz „Pad do gier”.').replace('{n}', L.pc)) : ptab !== 'scan' && !L.ctl ? T('Na komputerze „{n}” włącz „Sterowanie z telefonu”.').replace('{n}', L.pc) : '';
     if (need && ptab !== 'scan') body = el('div', { class: 'ctl mid' }, el('span', { class: 'bigi' }, icon(ptab)), el('p', { text: need }), btn(T('Telefon'), function () { go('home'); }));
     else if (ptab === 'scan') { if (!st.perm.scan) body = el('div', { class: 'ctl mid' }, el('span', { class: 'bigi' }, icon('scan')), el('p', { text: T('Żeby skanować, zezwól na używanie aparatu.') }), btn(T('Zezwól'), function () { call('ask', 'scan'); }, 'pri')); else { scanner = window.PakerScan(kit); body = scanner.view(); } }

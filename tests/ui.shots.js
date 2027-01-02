@@ -21,7 +21,7 @@ const phOn = { running: true, address: '192.168.1.21', readOnly: false, on: { dr
     await p.addInitScript(({ kind, st }) => {
       try { localStorage.setItem('phone-intro', '1'); } catch (e) { /* */ }
       if (kind === 'pc') window.paker = { version: () => '0.9.0', openUrl() {}, setLang() {}, cmd: (n) => Promise.resolve(n === 'state' ? st : null), onState() {}, onCode: (f) => { window.code = f; }, onCam: (f) => { window.cam = f; }, onMic() {}, onCast() {}, onMirror() {}, onTab() {}, castSend() {}, speaker() {} };
-      else window.PakerAndroid = { state: () => JSON.stringify(st), setLang() {}, cmd() {}, openUrl() {}, ev: (l) => { (window.evs = window.evs || []).push(JSON.parse(l)); return true; }, page: () => 'a1b2', decode: () => '', buzz() {} };
+      else window.PakerAndroid = { state: () => JSON.stringify(st), setLang() {}, cmd() {}, openUrl() {}, ev: (l) => { (window.evs = window.evs || []).push(JSON.parse(l)); return true; }, page: () => 'a1b2', buzz() {} };
     }, { kind, st });
     await p.goto(`http://127.0.0.1:${srv.address().port}/index.html`); await p.waitForTimeout(500);
     if (st.want && st.want.cam) await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 1280, 720); g.addColorStop(0, '#7ab'); g.addColorStop(1, '#cb7'); x.fillStyle = g; x.fillRect(0, 0, 1280, 720); const bl = await new Promise((r) => c.toBlob(r, 'image/jpeg')); window.cam(new Uint8Array(await bl.arrayBuffer()), 0); });

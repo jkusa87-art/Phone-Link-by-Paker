@@ -14,7 +14,6 @@
 | SDL 3.4.22, dav1d 1.5.5 (z wydania scrcpy) | zlib, BSD-2-Clause | https://libsdl.org, https://code.videolan.org/videolan/dav1d |
 | Electron, Chromium | MIT, BSD i inne, `LICENSES.chromium.html` | https://github.com/electron/electron |
 | @noble/ciphers 2.5.0, @noble/hashes 2.5.1, Copyright (c) Paul Miller (`shared/seal.js`) | MIT | https://github.com/paulmillr/noble-ciphers, https://github.com/paulmillr/noble-hashes |
-| ZXing core | Apache 2.0 | https://github.com/zxing/zxing |
 | AndroidX WebKit, Kotlin | Apache 2.0 | https://developer.android.com/jetpack/androidx |
 
 VB-CABLE nie jest częścią programu; użytkownik pobiera go sam ze strony producenta. / VB-CABLE is not part of this program; users get it from its maker.

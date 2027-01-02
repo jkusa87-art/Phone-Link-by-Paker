@@ -132,8 +132,6 @@ class MainActivity : Activity() {
         @JavascriptInterface fun ev(line: String): Boolean = line.length < 600_000 && !line.contains('\n') && Hub.service?.emit(line) == true
         /** Strona dokumentu (JPEG w base64) → identyfikator, pod którym odbierze ją komputer. */
         @JavascriptInterface fun page(b64: String): String = try { Hub.service?.addPage(android.util.Base64.decode(b64, android.util.Base64.DEFAULT)) ?: "" } catch (_: Exception) { "" }
-        /** Kod kreskowy lub QR w obrazie w odcieniach szarości; "" gdy go nie ma. */
-        @JavascriptInterface fun decode(w: Int, h: Int, b64: String): String = try { Codes.read(android.util.Base64.decode(b64, android.util.Base64.DEFAULT), w, h) } catch (_: Exception) { "" }
         @JavascriptInterface fun buzz() { try { @Suppress("DEPRECATION") (getSystemService(VIBRATOR_SERVICE) as android.os.Vibrator).vibrate(android.os.VibrationEffect.createOneShot(40, android.os.VibrationEffect.DEFAULT_AMPLITUDE)) } catch (_: Exception) {} }
         @JavascriptInterface fun cmd(name: String, arg: String) { runOnUiThread { if (!isDestroyed) run(name, arg) } }
         private fun run(name: String, arg: String) {
